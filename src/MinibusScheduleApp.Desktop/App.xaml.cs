@@ -19,24 +19,24 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MinibusScheduleApp", "minibus.db");
-        SqliteContextFactory factory;
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MinibusScheduleApp", "postgresql");
+        string connectionString;
         try
         {
-            factory = new SqliteContextFactory(path);
-            factory.Initialize();
+            connectionString = new LocalPostgres(folder).Initialize();
         }
         catch (Exception exception)
         {
-            MessageBox.Show($"{DatabaseError.Message(exception)}\n{path}", "Локальная база данных",
+            var message = exception is InvalidOperationException ? exception.Message : DatabaseError.Message(exception);
+            MessageBox.Show($"{message}\n\nКаталог базы: {folder}", "Локальная база данных",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
 
         services = new ServiceCollection()
-            .AddSingleton<IDbContextFactory<MinibusDbContext>>(factory)
+            .AddDbContextFactory<MinibusDbContext>(options => options.UseNpgsql(connectionString))
             .AddSingleton<IScheduleReader, ScheduleReader>()
             .AddSingleton<IFleetService, FleetService>()
             .AddSingleton<ITripService, TripService>()

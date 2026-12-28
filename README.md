@@ -6,13 +6,13 @@ WPF-приложение на .NET 10 для курсовой работы, ва
 
 ## Запуск
 
-Запустите `MinibusScheduleApp.Desktop.exe` или выполните из папки проекта:
+Установите PostgreSQL для Windows, если его ещё нет. Приложение находит утилиты PostgreSQL в стандартной папке установки или в `PATH`. Запустите `MinibusScheduleApp.Desktop.exe` или выполните из папки проекта:
 
 ```powershell
 dotnet run --project src/MinibusScheduleApp.Desktop
 ```
 
-При первом запуске приложение создаёт файл SQLite `%LOCALAPPDATA%\MinibusScheduleApp\minibus.db` по [схеме](database/schema.sql). Установка сервера, логин и пароль не требуются. Файл сохраняется между запусками.
+При первом запуске приложение создаёт свой экземпляр PostgreSQL и базу `minibus_schedule` по [схеме](database/schema.sql). Данные хранятся в `%LOCALAPPDATA%\MinibusScheduleApp\postgresql\data`. PostgreSQL принимает соединения только с этого компьютера по адресу `127.0.0.1`. При следующих запусках приложение открывает ту же базу и при необходимости снова запускает её локальный экземпляр.
 
 ## Работа в приложении
 

@@ -37,7 +37,6 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
         }, "Имя или название");
 
         await using var db = await factory.CreateDbContextAsync();
-        await using var transaction = await db.Database.BeginTransactionAsync();
         switch (kind)
         {
             case ReferenceKind.Owner:
@@ -74,7 +73,6 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
                 throw new ArgumentOutOfRangeException(nameof(kind));
         }
         await db.SaveChangesAsync();
-        await transaction.CommitAsync();
     }
 
     public async Task<MinibusCard> GetMinibusAsync(int id)
@@ -108,7 +106,6 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
             throw new ArgumentException("Выберите все десять остановок в каждом направлении.");
 
         await using var db = await factory.CreateDbContextAsync();
-        await using var transaction = await db.Database.BeginTransactionAsync();
         var minibus = await GetOrAddAsync(db, input.Id, () => new Minibus { Number = number, RouteNumber = routeNumber });
         if (input.Id != 0 && minibus.ProducedOn != input.ProductionDate)
         {
@@ -134,7 +131,6 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
         SetStops(Direction.Forward, input.ForwardStops);
         SetStops(Direction.Reverse, input.ReverseStops);
         await db.SaveChangesAsync();
-        await transaction.CommitAsync();
 
         void SetStops(Direction direction, int[] stops)
         {

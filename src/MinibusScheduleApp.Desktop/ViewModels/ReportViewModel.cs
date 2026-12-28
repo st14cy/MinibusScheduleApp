@@ -17,9 +17,6 @@ public sealed class ReportViewModel : DataViewModel
         GenerateCommand = new AsyncCommand(_ => GenerateAsync());
     }
 
-    public IReadOnlyList<string> Reports { get; } =
-        ["Замена маршруток", "Длительность маршрутов", "Средняя выручка", "Опоздания водителей"];
-
     public int SelectedReport
     {
         get => selectedReport;
@@ -33,11 +30,20 @@ public sealed class ReportViewModel : DataViewModel
             Notify(nameof(ShowsPeriod));
             Notify(nameof(ShowsRoute));
             Notify(nameof(Description));
+            Notify(nameof(Heading));
         }
     }
 
     public bool ShowsPeriod => SelectedReport == 2;
     public bool ShowsRoute => SelectedReport == 3;
+    public string Heading => SelectedReport switch
+    {
+        0 => "Замена маршруток",
+        1 => "Длительность маршрутов",
+        2 => "Средняя ежедневная выручка",
+        3 => "Опоздания водителей",
+        _ => ""
+    };
     public string Description => SelectedReport switch
     {
         0 => $"Маршрутки, срок замены которых наступает в {DateTime.Today.Year} году.",

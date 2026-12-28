@@ -8,13 +8,18 @@ namespace MinibusScheduleApp.Desktop.ViewModels;
 public sealed class CatalogViewModel : DataViewModel
 {
     private readonly IScheduleReader reader;
+    private readonly IFleetService fleet;
     private IReadOnlyList<MinibusRow> minibuses = [];
     private string search = "";
+    private MinibusEditorViewModel? editor;
 
-    public CatalogViewModel(IScheduleReader reader)
+    public CatalogViewModel(IScheduleReader reader, IFleetService fleet)
     {
         this.reader = reader;
+        this.fleet = fleet;
         RefreshCommand = new AsyncCommand(_ => RefreshAsync());
+        AddCommand = new AsyncCommand(_ => EditAsync(0));
+        OpenCommand = new AsyncCommand(row => row is MinibusRow minibus ? EditAsync(minibus.Id) : Task.CompletedTask);
     }
 
     public Task RefreshAsync() => ReadAsync(async () =>
@@ -25,6 +30,23 @@ public sealed class CatalogViewModel : DataViewModel
         });
 
     public ICommand RefreshCommand { get; }
+    public ICommand AddCommand { get; }
+    public ICommand OpenCommand { get; }
+
+    public MinibusEditorViewModel? Editor
+    {
+        get => editor;
+        private set => Set(ref editor, value);
+    }
+
+    private async Task EditAsync(int id)
+    {
+        var next = new MinibusEditorViewModel(fleet, id);
+        next.Saved += () => Editor = null;
+        next.Cancelled += () => Editor = null;
+        Editor = next;
+        await next.LoadAsync();
+    }
 
     public string Search
     {

@@ -8,11 +8,18 @@ public sealed record EditableTripStop(short Position, string Stop, int? StopId =
     public string Planned { get; set; } = "";
     public string Actual { get; set; } = "";
     public string Boarded { get; set; } = "";
+    public StopTimes? SavedTimes { get; set; }
 
-    public StopTimes Parse()
+    public StopTimes Parse(bool planMode)
     {
-        if (!EditorFormat.TryDateTime(Planned, out var planned))
+        DateTime planned;
+        if (!planMode && SavedTimes is { } saved)
+            planned = saved.Planned;
+        else if (!EditorFormat.TryDateTime(Planned, out planned))
             throw new ArgumentException($"Остановка {Position}: введите план в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+        if (planMode && SavedTimes is { } previous)
+            return new(Position, planned, previous.Actual, previous.Boarded, StopId);
+
         DateTime? actual = null;
         if (!string.IsNullOrWhiteSpace(Actual))
         {

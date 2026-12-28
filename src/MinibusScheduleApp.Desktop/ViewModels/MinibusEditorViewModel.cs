@@ -10,11 +10,28 @@ public sealed class MinibusEditorViewModel : DataViewModel
 {
     private readonly IFleetService fleet;
     private readonly int id;
+    private bool showsDirections;
+    private string routeNumber = "";
 
     public MinibusEditorViewModel(IFleetService fleet, int id)
     {
         this.fleet = fleet;
         this.id = id;
+        OpenDirectionsCommand = new AsyncCommand(_ =>
+        {
+            ShowsDirections = true;
+            return Task.CompletedTask;
+        });
+        BackToCardCommand = new AsyncCommand(_ =>
+        {
+            ShowsDirections = false;
+            return Task.CompletedTask;
+        });
+        BackToListCommand = new AsyncCommand(_ =>
+        {
+            Cancelled?.Invoke();
+            return Task.CompletedTask;
+        });
         SaveCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
             var productionDate = ProductionDate is { } date ? DateOnly.FromDateTime(date) : (DateOnly?)null;
@@ -33,15 +50,33 @@ public sealed class MinibusEditorViewModel : DataViewModel
     }
 
     public event Action? Saved;
+    public event Action? Cancelled;
     public ICommand SaveCommand { get; }
+    public ICommand OpenDirectionsCommand { get; }
+    public ICommand BackToCardCommand { get; }
+    public ICommand BackToListCommand { get; }
     public string Title => id == 0 ? "Новая маршрутка" : "Карточка маршрутки";
+    public bool ShowsCard => !ShowsDirections;
+    public bool ShowsDirections
+    {
+        get => showsDirections;
+        private set
+        {
+            Set(ref showsDirections, value);
+            Notify(nameof(ShowsCard));
+        }
+    }
     public IReadOnlyList<ReferenceRow> Owners { get; private set; } = [];
     public IReadOnlyList<ReferenceRow> Drivers { get; private set; } = [];
     public IReadOnlyList<ReferenceRow> Models { get; private set; } = [];
     public IReadOnlyList<ReferenceRow> Stops { get; private set; } = [];
     public IReadOnlyList<DirectionStop> Directions { get; private set; } = [];
     public string Number { get; set; } = "";
-    public string RouteNumber { get; set; } = "";
+    public string RouteNumber
+    {
+        get => routeNumber;
+        set => Set(ref routeNumber, value);
+    }
     public int? OwnerId { get; set; }
     public int? DriverId { get; set; }
     public int? ModelId { get; set; }

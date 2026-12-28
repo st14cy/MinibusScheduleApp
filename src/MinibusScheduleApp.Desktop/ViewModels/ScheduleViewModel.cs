@@ -9,30 +9,29 @@ namespace MinibusScheduleApp.Desktop.ViewModels;
 public sealed class ScheduleViewModel : DataViewModel
 {
     private readonly IScheduleReader reader;
+    private readonly ITripService tripService;
     private IReadOnlyList<TripRow> trips = [];
     private DateTime? serviceDate = DateTime.Today;
     private string? routeNumber;
     private DirectionOption? selectedDirection;
-    private TripDetails? details;
+    private TripEditorViewModel? editor;
+    private bool loaded;
 
-    public ScheduleViewModel(IScheduleReader reader)
+    public ScheduleViewModel(IScheduleReader reader, ITripService tripService)
     {
         this.reader = reader;
+        this.tripService = tripService;
         selectedDirection = Directions[0];
         RefreshCommand = new AsyncCommand(_ => RefreshAsync());
         ResetCommand = new AsyncCommand(_ => ResetAsync());
         OpenTripCommand = new AsyncCommand(row => row is ScheduleItem item ? OpenTripAsync(item.Id) : Task.CompletedTask);
-        CloseTripCommand = new AsyncCommand(_ =>
-        {
-            Details = null;
-            return Task.CompletedTask;
-        });
+        AddTripCommand = new AsyncCommand(_ => ShowEditorAsync(null));
     }
 
     public ICommand RefreshCommand { get; }
     public ICommand ResetCommand { get; }
     public ICommand OpenTripCommand { get; }
-    public ICommand CloseTripCommand { get; }
+    public ICommand AddTripCommand { get; }
     public IReadOnlyList<DirectionOption> Directions { get; } =
         [new("Оба направления", null), new("Прямое", Direction.Forward), new("Обратное", Direction.Reverse)];
 
@@ -80,21 +79,13 @@ public sealed class ScheduleViewModel : DataViewModel
         .Select(item => new ScheduleItem(item))
         .ToArray();
 
-    public TripDetails? Details
+    public TripEditorViewModel? Editor
     {
-        get => details;
-        private set
-        {
-            Set(ref details, value);
-            Notify(nameof(IsTripOpen));
-            Notify(nameof(IsScheduleOpen));
-            Notify(nameof(DetailsTitle));
-        }
+        get => editor;
+        private set => Set(ref editor, value);
     }
 
-    public bool IsTripOpen => Details is not null;
-    public bool IsScheduleOpen => Details is null;
-    public string DetailsTitle => Details is { } trip ? $"Маршрут {trip.RouteNumber} · Рейс № {trip.TripNumber}" : "";
+    public Task LoadAsync() => loaded ? Task.CompletedTask : RefreshAsync();
 
     public Task RefreshAsync()
     {
@@ -111,17 +102,46 @@ public sealed class ScheduleViewModel : DataViewModel
                 return;
 
             trips = result;
+            loaded = true;
             Notify(nameof(RouteNumbers));
             Notify(nameof(Rows));
             Status = trips.Count == 0 ? "На эту дату нет рейсов." : $"Рейсов за дату: {trips.Count}.";
         });
     }
 
-    public Task OpenTripAsync(int id) => ReadAsync(async () =>
+    public async Task OpenTripAsync(int id)
     {
-        Details = await reader.GetTripAsync(id, CancellationToken.None);
-        Status = Details is null ? "Рейс больше не доступен." : $"Остановок: {Details.Stops.Count}.";
-    });
+        TripDetails? details = null;
+        var listStatus = Status;
+        await ReadAsync(async () =>
+        {
+            details = await reader.GetTripAsync(id, CancellationToken.None);
+            Status = details is null ? "Рейс больше не доступен." : listStatus;
+        });
+        if (details is not null)
+            await ShowEditorAsync(details);
+    }
+
+    private async Task ShowEditorAsync(TripDetails? details)
+    {
+        var date = details?.ServiceDate.ToDateTime(TimeOnly.MinValue) ?? ServiceDate ?? DateTime.Today;
+        var next = new TripEditorViewModel(tripService, date, details);
+        next.Cancelled += async () =>
+        {
+            Editor = null;
+            if (next.SavedId != 0)
+                await RefreshAsync();
+        };
+        next.Saved += async () =>
+        {
+            if (next.ServiceDate != ServiceDate)
+                ServiceDate = next.ServiceDate;
+            await RefreshAsync();
+            await OpenTripAsync(next.SavedId);
+        };
+        Editor = next;
+        await next.LoadAsync();
+    }
 
     private Task ResetAsync()
     {

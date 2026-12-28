@@ -1,0 +1,61 @@
+<UserControl x:Class="MinibusScheduleApp.Desktop.Views.ReferenceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             DataContextChanged="LoadReference">
+    <DockPanel Margin="12">
+        <StatusBar DockPanel.Dock="Bottom"><TextBlock Text="{Binding Status}" /></StatusBar>
+        <Grid IsEnabled="{Binding CanEdit}">
+            <DockPanel Visibility="{Binding IsListOpen, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontSize="20" Margin="0,0,0,8" />
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Label Content="Поиск" Target="{Binding ElementName=ReferenceSearch}" />
+                    <TextBox x:Name="ReferenceSearch" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                             Width="260" HorizontalAlignment="Left" />
+                </StackPanel>
+                <Button DockPanel.Dock="Bottom" Content="{Binding AddLabel}" Command="{Binding NewCommand}"
+                        HorizontalAlignment="Right" Margin="0,8,0,0" />
+                <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn x:Name="CountryColumn" Header="Страна" Binding="{Binding Country}" Width="*" />
+                        <DataGridTextColumn x:Name="LicenseColumn" Header="Дата получения прав"
+                                            Binding="{Binding LicenseDate, StringFormat=dd.MM.yyyy}" />
+                        <DataGridTextColumn x:Name="ManufacturerColumn" Header="Производитель" Binding="{Binding Manufacturer}" Width="*" />
+                        <DataGridTemplateColumn Header="Карточка">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Открыть" CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+            <DockPanel Visibility="{Binding IsEditorOpen, Converter={StaticResource BooleanToVisibility}}">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CardTitle}" FontSize="20" Margin="0,0,0,8" />
+                <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button Content="Отмена" Command="{Binding CloseCommand}" Margin="0,0,8,0" />
+                    <Button x:Name="SaveButton" Content="Сохранить" Command="{Binding SaveCommand}" />
+                </WrapPanel>
+                <StackPanel Width="330" HorizontalAlignment="Left">
+                    <Label Content="{Binding NameLabel}" Target="{Binding ElementName=EntryName}" />
+                    <TextBox x:Name="EntryName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Visibility="{Binding HasCountry, Converter={StaticResource BooleanToVisibility}}">
+                        <Label Content="Страна" Target="{Binding ElementName=Country}" />
+                        <TextBox x:Name="Country" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
+                        <Label Content="Дата получения прав" Target="{Binding ElementName=LicenseDate}" />
+                        <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" />
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
+                        <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />
+                        <ComboBox x:Name="Manufacturer" ItemsSource="{Binding Manufacturers}" DisplayMemberPath="Name"
+                                  SelectedValuePath="Id" SelectedValue="{Binding ManufacturerId}" />
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

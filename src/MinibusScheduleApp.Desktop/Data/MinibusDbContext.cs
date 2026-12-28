@@ -23,8 +23,8 @@ public sealed class MinibusDbContext(DbContextOptions<MinibusDbContext> options)
         model.Entity<Trip>().ToTable("trips");
         model.Entity<TripStop>().ToTable("trip_stops").HasKey(x => new { x.TripId, x.Position });
 
-        model.Entity<TripStop>().Property(x => x.PlannedArrival).HasColumnType("timestamp without time zone");
-        model.Entity<TripStop>().Property(x => x.ActualArrival).HasColumnType("timestamp without time zone");
+        model.Entity<Minibus>().Property(x => x.Fare).HasConversion(value => (long)(value * 100), cents => cents / 100m);
+        model.Entity<Trip>().Property(x => x.Fare).HasConversion(value => (long)(value * 100), cents => cents / 100m);
 
         foreach (var entity in model.Model.GetEntityTypes())
         {

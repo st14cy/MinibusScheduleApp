@@ -6,16 +6,13 @@ WPF-приложение на .NET 10 для курсовой работы, ва
 
 ## Запуск
 
-1. Создайте пустую базу `minibus_schedule` в PostgreSQL.
-2. Выполните в ней [database/schema.sql](database/schema.sql). Маршрутку, её направления и остановки добавляйте одной транзакцией.
-3. Запустите приложение и введите параметры PostgreSQL в окне подключения. Пароль используется только в текущем сеансе.
-
-При запуске из PowerShell можно передать строку подключения через переменную окружения.
+Запустите `MinibusScheduleApp.Desktop.exe` или выполните из папки проекта:
 
 ```powershell
-$env:MINIBUS_DB_CONNECTION = 'Host=localhost;Database=minibus_schedule;Username=postgres;Password=<пароль>'
 dotnet run --project src/MinibusScheduleApp.Desktop
 ```
+
+При первом запуске приложение создаёт файл SQLite `%LOCALAPPDATA%\MinibusScheduleApp\minibus.db` по [схеме](database/schema.sql). Установка сервера, логин и пароль не требуются. Файл сохраняется между запусками.
 
 ## Работа в приложении
 

@@ -37,14 +37,20 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
             throw new ArgumentException("Количество вошедших не может быть отрицательным.");
 
         await using var db = await factory.CreateDbContextAsync();
+        await using var transaction = await db.Database.BeginTransactionAsync();
         Trip trip;
         if (plan.Id == 0)
         {
-            var route = await db.Set<Route>().Include(x => x.Minibus).Include(x => x.Stops)
+            var route = await db.Set<Route>().Include(x => x.Minibus).ThenInclude(x => x.Driver).Include(x => x.Stops)
                 .SingleOrDefaultAsync(x => x.Id == plan.RouteId) ?? throw new ArgumentException("Выберите маршрут.");
+            var minibus = route.Minibus;
+            if (minibus.ProducedOn is not { } produced || plan.ServiceDate < produced || plan.ServiceDate > produced.AddYears(10))
+                throw new ArgumentException("Уточните дату выпуска. На дату рейса маршрутка должна быть не старше 10 лет.");
+            if (plan.ServiceDate <= minibus.Driver.LicenseIssuedOn.AddYears(3))
+                throw new ArgumentException("На дату рейса стаж водителя должен быть больше трёх лет.");
             trip = new Trip
             {
-                RouteId = route.Id, DriverId = route.Minibus.DriverId, Fare = route.Minibus.Fare,
+                RouteId = route.Id, DriverId = minibus.DriverId, Fare = minibus.Fare,
                 Number = plan.Number, ServiceDate = plan.ServiceDate
             };
             foreach (var routeStop in route.Stops)
@@ -70,6 +76,7 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
             stop.BoardedPassengers = time.Boarded;
         }
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         return trip.Id;
     }
 }

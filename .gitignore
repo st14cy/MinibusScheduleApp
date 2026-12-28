@@ -3,3 +3,7 @@ obj/
 .vs/
 *.user
 .env
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

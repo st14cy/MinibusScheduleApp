@@ -1,7 +1,9 @@
+using System.IO;
 using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MinibusScheduleApp.Desktop.Data;
+using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Services;
 using MinibusScheduleApp.Desktop.Services.Interfaces;
 using MinibusScheduleApp.Desktop.ViewModels;
@@ -17,17 +19,24 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var connectionString = Environment.GetEnvironmentVariable("MINIBUS_DB_CONNECTION");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MinibusScheduleApp", "minibus.db");
+        SqliteContextFactory factory;
+        try
         {
-            ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            var connectionWindow = new ConnectionWindow();
-            if (connectionWindow.ShowDialog() == true)
-                connectionString = connectionWindow.ConnectionString;
+            factory = new SqliteContextFactory(path);
+            factory.Initialize();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show($"{DatabaseError.Message(exception)}\n{path}", "Локальная база данных",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+            return;
         }
 
         services = new ServiceCollection()
-            .AddSingleton<IDbContextFactory<MinibusDbContext>>(new PostgresContextFactory(connectionString))
+            .AddSingleton<IDbContextFactory<MinibusDbContext>>(factory)
             .AddSingleton<IScheduleReader, ScheduleReader>()
             .AddSingleton<IFleetService, FleetService>()
             .AddSingleton<ITripService, TripService>()

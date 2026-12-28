@@ -1,0 +1,163 @@
+<Window x:Class="MinibusScheduleApp.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:data="clr-namespace:MinibusScheduleApp.Desktop.Services.Models"
+        Title="Расписание маршруток" Width="1180" Height="800" MinWidth="780" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Language="ru-RU">
+    <TabControl Margin="12">
+        <TabItem Header="Расписание">
+            <Grid DataContext="{Binding Schedule}" Margin="12">
+                <DockPanel>
+                    <StatusBar DockPanel.Dock="Bottom">
+                        <TextBlock Text="{Binding Status}" />
+                    </StatusBar>
+                    <Grid>
+                        <DockPanel Visibility="{Binding IsScheduleOpen, Converter={StaticResource BooleanToVisibility}}">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Content="Создать рейс" Click="AddTrip" Padding="10,3" />
+                                <TextBlock Text="Расписание" FontSize="20" />
+                            </DockPanel>
+                            <GroupBox DockPanel.Dock="Top" Header="Фильтры рейсов" Margin="0,0,0,12">
+                                <WrapPanel Margin="8">
+                                    <StackPanel Margin="0,0,12,0">
+                                        <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDatePicker}" />
+                                        <DatePicker x:Name="ServiceDatePicker" SelectedDate="{Binding ServiceDate}" Width="150" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <Label Content="Маршрут" Target="{Binding ElementName=RouteFilter}" />
+                                        <ComboBox x:Name="RouteFilter" ItemsSource="{Binding RouteNumbers}"
+                                                  Text="{Binding RouteNumber, UpdateSourceTrigger=PropertyChanged}"
+                                                  IsEditable="True" Width="140" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <Label Content="Направление" Target="{Binding ElementName=DirectionFilter}" />
+                                        <ComboBox x:Name="DirectionFilter" ItemsSource="{Binding Directions}"
+                                                  SelectedItem="{Binding SelectedDirection}"
+                                                  DisplayMemberPath="Label" Width="170" />
+                                    </StackPanel>
+                                    <Button Content="Показать" Command="{Binding RefreshCommand}" VerticalAlignment="Bottom"
+                                            Padding="10,3" Margin="0,0,8,0" />
+                                    <Button Content="Сбросить" Command="{Binding ResetCommand}" VerticalAlignment="Bottom"
+                                            Padding="10,3" />
+                                </WrapPanel>
+                            </GroupBox>
+                            <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Отправление" Binding="{Binding Trip.Departure, StringFormat=HH:mm}" />
+                                    <DataGridTextColumn Header="Маршрут" Binding="{Binding Trip.RouteNumber}" />
+                                    <DataGridTextColumn Header="Рейс" Binding="{Binding Trip.TripNumber}" />
+                                    <DataGridTextColumn Header="Направление" Binding="{Binding Direction}" />
+                                    <DataGridTextColumn Header="Остановки" Binding="{Binding Stops}" Width="*" />
+                                    <DataGridTextColumn Header="Водитель" Binding="{Binding Trip.Driver}" Width="*" />
+                                    <DataGridTextColumn Header="Факт" Binding="{Binding Actual}" />
+                                    <DataGridTemplateColumn Header="Карточка">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Открыть" Padding="6,1" Margin="2"
+                                                        Command="{Binding DataContext.OpenTripCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                        <DockPanel Visibility="{Binding IsTripOpen, Converter={StaticResource BooleanToVisibility}}">
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Content="К расписанию" Command="{Binding CloseTripCommand}" Padding="8,3" Margin="0,0,8,0" />
+                                    <Button Content="Редактировать план и факт" Click="EditTrip" Padding="8,3" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding DetailsTitle}" FontSize="20" />
+                                <WrapPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{Binding Details.ServiceDate, StringFormat='Дата обслуживания: {0:dd.MM.yyyy}'}" Margin="0,0,15,0" />
+                                    <TextBlock Text="{Binding Details.MinibusNumber, StringFormat='Маршрутка: {0}'}" Margin="0,0,15,0" />
+                                    <TextBlock Text="{Binding Details.Driver, StringFormat='Водитель: {0}'}" Margin="0,0,15,0" />
+                                    <TextBlock Text="{Binding Details.Fare, StringFormat='Тариф: {0:C}'}" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <DataGrid ItemsSource="{Binding Details.Stops}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="№" Binding="{Binding Position}" />
+                                    <DataGridTextColumn Header="Остановка" Binding="{Binding Stop}" Width="*" />
+                                    <DataGridTextColumn Header="План прибытия" Binding="{Binding PlannedArrival, StringFormat='dd.MM.yyyy HH:mm'}" />
+                                    <DataGridTextColumn Header="Факт прибытия" Binding="{Binding ActualArrival, StringFormat='dd.MM.yyyy HH:mm', TargetNullValue=—}" />
+                                    <DataGridTextColumn Header="Вошло" Binding="{Binding BoardedPassengers, TargetNullValue=—}" />
+                                    <DataGridTextColumn Header="Состояние факта" Binding="{Binding Status}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Справочники">
+            <DockPanel DataContext="{Binding Catalog}" Margin="12">
+                <TextBlock DockPanel.Dock="Top" Text="Маршрутки" FontSize="20" Margin="0,0,0,10" />
+                <StatusBar DockPanel.Dock="Bottom">
+                    <TextBlock Text="{Binding Status}" />
+                </StatusBar>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Label Content="Поиск по номеру или марке" Target="{Binding ElementName=VehicleSearch}" />
+                    <TextBox x:Name="VehicleSearch" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="210" />
+                    <Button Content="Загрузить" Command="{Binding RefreshCommand}" Padding="10,3" Margin="8,0,0,0" />
+                    <Button Content="Добавить маршрутку" Click="AddMinibus" Padding="10,3" Margin="8,0,0,0" />
+                </StackPanel>
+                <Menu DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <MenuItem Header="Владельцы" Tag="{x:Static data:ReferenceKind.Owner}" Click="OpenReference" />
+                    <MenuItem Header="Водители" Tag="{x:Static data:ReferenceKind.Driver}" Click="OpenReference" />
+                    <MenuItem Header="Производители" Tag="{x:Static data:ReferenceKind.Manufacturer}" Click="OpenReference" />
+                    <MenuItem Header="Марки" Tag="{x:Static data:ReferenceKind.Model}" Click="OpenReference" />
+                    <MenuItem Header="Остановки" Tag="{x:Static data:ReferenceKind.Stop}" Click="OpenReference" />
+                </Menu>
+                <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Номер" Binding="{Binding Number}" />
+                        <DataGridTextColumn Header="Марка" Binding="{Binding Model}" Width="*" />
+                        <DataGridTextColumn Header="Владелец" Binding="{Binding Owner}" Width="*" />
+                        <DataGridTextColumn Header="Водитель" Binding="{Binding Driver}" Width="*" />
+                        <DataGridTextColumn Header="Выпуск" Binding="{Binding Production}" />
+                        <DataGridTextColumn Header="Тариф" Binding="{Binding Fare, StringFormat=C}" />
+                        <DataGridTextColumn Header="Маршрут" Binding="{Binding RouteNumber}" />
+                        <DataGridTemplateColumn Header="Карточка">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Открыть" Click="EditMinibus" Padding="6,1" Margin="2" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </TabItem>
+        <TabItem Header="Отчёты">
+            <DockPanel DataContext="{Binding Reports}" Margin="12">
+                <StatusBar DockPanel.Dock="Bottom">
+                    <TextBlock Text="{Binding Status}" />
+                </StatusBar>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Отчёты" FontSize="20" />
+                    <WrapPanel Margin="0,8,0,8">
+                        <ComboBox ItemsSource="{Binding Reports}" SelectedIndex="{Binding SelectedReport}"
+                                  Width="230" Margin="0,0,10,0" VerticalAlignment="Center"
+                                  AutomationProperties.Name="Отчёт" />
+                        <WrapPanel Visibility="{Binding ShowsPeriod, Converter={StaticResource BooleanToVisibility}}">
+                            <Label Content="С" Target="{Binding ElementName=ReportFrom}" />
+                            <DatePicker x:Name="ReportFrom" SelectedDate="{Binding From}" Width="125" Margin="0,0,8,0" />
+                            <Label Content="По" Target="{Binding ElementName=ReportTo}" />
+                            <DatePicker x:Name="ReportTo" SelectedDate="{Binding To}" Width="125" Margin="0,0,10,0" />
+                        </WrapPanel>
+                        <WrapPanel Visibility="{Binding ShowsRoute, Converter={StaticResource BooleanToVisibility}}">
+                            <Label Content="Маршрут" Target="{Binding ElementName=ReportRoute}" />
+                            <TextBox x:Name="ReportRoute" Text="{Binding RouteNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="120" Margin="0,0,10,0" MaxLength="24" />
+                        </WrapPanel>
+                        <Button Content="Сформировать" Command="{Binding GenerateCommand}" Padding="8,3" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Result}" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" />
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</Window>

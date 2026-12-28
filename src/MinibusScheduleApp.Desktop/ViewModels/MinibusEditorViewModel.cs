@@ -1,0 +1,88 @@
+using System.Globalization;
+using System.Windows.Input;
+using MinibusScheduleApp.Desktop.Infrastructure;
+using MinibusScheduleApp.Desktop.Services.Interfaces;
+using MinibusScheduleApp.Desktop.Services.Models;
+
+namespace MinibusScheduleApp.Desktop.ViewModels;
+
+public sealed class MinibusEditorViewModel : DataViewModel
+{
+    private readonly IFleetService fleet;
+    private readonly int id;
+
+    public MinibusEditorViewModel(IFleetService fleet, int id)
+    {
+        this.fleet = fleet;
+        this.id = id;
+        SaveCommand = new AsyncCommand(_ => ReadAsync(async () =>
+        {
+            var productionDate = ProductionDate is { } date ? DateOnly.FromDateTime(date) : (DateOnly?)null;
+            if (string.IsNullOrWhiteSpace(ProductionYear) && productionDate is { } knownDate)
+                ProductionYear = knownDate.Year.ToString();
+            if (!int.TryParse(ProductionYear, out var year))
+                throw new ArgumentException("Введите год выпуска целым числом.");
+            if (!decimal.TryParse(Fare, NumberStyles.AllowDecimalPoint, EditorFormat.Culture, out var fare))
+                throw new ArgumentException("Введите тариф в рублях, например 60 или 60,50.");
+
+            await fleet.SaveMinibusAsync(new MinibusCard(id, Number, RouteNumber, OwnerId ?? 0, DriverId ?? 0, ModelId ?? 0,
+                year, productionDate, fare,
+                Directions.Select(x => x.Forward ?? 0).ToArray(), Directions.Select(x => x.Reverse ?? 0).ToArray()));
+            Saved?.Invoke();
+        }));
+    }
+
+    public event Action? Saved;
+    public ICommand SaveCommand { get; }
+    public string Title => id == 0 ? "Новая маршрутка" : "Карточка маршрутки";
+    public IReadOnlyList<ReferenceRow> Owners { get; private set; } = [];
+    public IReadOnlyList<ReferenceRow> Drivers { get; private set; } = [];
+    public IReadOnlyList<ReferenceRow> Models { get; private set; } = [];
+    public IReadOnlyList<ReferenceRow> Stops { get; private set; } = [];
+    public IReadOnlyList<DirectionStop> Directions { get; private set; } = [];
+    public string Number { get; set; } = "";
+    public string RouteNumber { get; set; } = "";
+    public int? OwnerId { get; set; }
+    public int? DriverId { get; set; }
+    public int? ModelId { get; set; }
+    public string ProductionYear { get; set; } = "";
+    public DateTime? ProductionDate { get; set; }
+    public string Fare { get; set; } = "";
+
+    public Task LoadAsync() => ReadAsync(async () =>
+    {
+        Owners = await fleet.ListAsync(ReferenceKind.Owner);
+        Drivers = await fleet.ListAsync(ReferenceKind.Driver);
+        Models = await fleet.ListAsync(ReferenceKind.Model);
+        Stops = await fleet.ListAsync(ReferenceKind.Stop);
+        Notify(nameof(Owners));
+        Notify(nameof(Drivers));
+        Notify(nameof(Models));
+        Notify(nameof(Stops));
+
+        MinibusCard? card = id == 0 ? null : await fleet.GetMinibusAsync(id);
+        if (card is not null)
+        {
+            Number = card.Number;
+            RouteNumber = card.RouteNumber;
+            OwnerId = card.OwnerId;
+            DriverId = card.DriverId;
+            ModelId = card.ModelId;
+            ProductionYear = card.ProductionYear.ToString();
+            ProductionDate = card.ProductionDate?.ToDateTime(TimeOnly.MinValue);
+            Fare = card.Fare.ToString("0.##", EditorFormat.Culture);
+            foreach (var field in new[] { nameof(Number), nameof(RouteNumber), nameof(OwnerId), nameof(DriverId),
+                         nameof(ModelId), nameof(ProductionYear), nameof(ProductionDate), nameof(Fare) })
+                Notify(field);
+        }
+        Directions = Enumerable.Range(1, 10).Select(position => new DirectionStop(position)
+        {
+            Forward = card?.ForwardStops[position - 1],
+            Reverse = card?.ReverseStops[position - 1]
+        }).ToArray();
+        Notify(nameof(Directions));
+        Status = Owners.Count == 0 || Drivers.Count == 0 || Models.Count == 0 || Stops.Count == 0
+            ? "Сначала заполните справочники владельцев, водителей, марок и остановок."
+            : "";
+    });
+}

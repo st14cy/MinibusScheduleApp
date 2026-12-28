@@ -1,0 +1,24 @@
+<Window x:Class="MinibusScheduleApp.Desktop.Views.ConnectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Подключение к PostgreSQL" Width="425" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Language="ru-RU">
+    <StackPanel Margin="16">
+        <Label Content="Сервер" Target="{Binding ElementName=Server}" />
+        <TextBox x:Name="Server" Text="localhost" />
+        <Label Content="Порт" Target="{Binding ElementName=Port}" />
+        <TextBox x:Name="Port" Text="5432" />
+        <Label Content="База данных" Target="{Binding ElementName=DatabaseName}" />
+        <TextBox x:Name="DatabaseName" Text="minibus_schedule" />
+        <Label Content="Пользователь" Target="{Binding ElementName=UserName}" />
+        <TextBox x:Name="UserName" Text="postgres" />
+        <Label Content="Пароль" Target="{Binding ElementName=Password}" />
+        <PasswordBox x:Name="Password" />
+        <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,10,0,0" />
+        <WrapPanel Margin="0,10,0,0">
+            <Button x:Name="ConnectButton" Content="Подключиться" IsDefault="True"
+                    Click="Connect" Padding="10,3" Margin="0,0,8,0" />
+            <Button Content="Открыть без подключения" IsCancel="True" Padding="10,3" />
+        </WrapPanel>
+    </StackPanel>
+</Window>

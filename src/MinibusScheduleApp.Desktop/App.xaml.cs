@@ -2,24 +2,36 @@ using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MinibusScheduleApp.Desktop.Data;
+using MinibusScheduleApp.Desktop.Services;
+using MinibusScheduleApp.Desktop.Services.Interfaces;
+using MinibusScheduleApp.Desktop.ViewModels;
+using MinibusScheduleApp.Desktop.Views;
 
 namespace MinibusScheduleApp.Desktop;
 
 public partial class App : System.Windows.Application
 {
-    internal static string? ConnectionString => Environment.GetEnvironmentVariable("MINIBUS_DB_CONNECTION");
     private ServiceProvider? services;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        var connectionString = Environment.GetEnvironmentVariable("MINIBUS_DB_CONNECTION");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var connectionWindow = new ConnectionWindow();
+            if (connectionWindow.ShowDialog() == true)
+                connectionString = connectionWindow.ConnectionString;
+        }
+
         services = new ServiceCollection()
-            .AddDbContextFactory<MinibusDbContext>(options => options.UseNpgsql(ConnectionString))
-            .AddSingleton<ScheduleReader>()
-            .AddSingleton<FleetService>()
-            .AddSingleton<TripService>()
-            .AddSingleton<ReportService>()
+            .AddSingleton<IDbContextFactory<MinibusDbContext>>(new PostgresContextFactory(connectionString))
+            .AddSingleton<IScheduleReader, ScheduleReader>()
+            .AddSingleton<IFleetService, FleetService>()
+            .AddSingleton<ITripService, TripService>()
+            .AddSingleton<IReportService, ReportService>()
             .AddSingleton<ScheduleViewModel>()
             .AddSingleton<CatalogViewModel>()
             .AddSingleton<ReportViewModel>()
@@ -28,6 +40,7 @@ public partial class App : System.Windows.Application
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
         MainWindow = services.GetRequiredService<MainWindow>();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow.Show();
     }
 

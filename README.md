@@ -2,11 +2,15 @@
 
 WPF-приложение на .NET 10 для курсовой работы, вариант 9.
 
+Код приложения расположен в `src/MinibusScheduleApp.Desktop`. Модели БД находятся в `Models`, контекст в `Data`, запросы и операции в `Services`, окна и их привязки в `Views` и `ViewModels`.
+
 ## Запуск
 
 1. Создайте пустую базу `minibus_schedule` в PostgreSQL.
 2. Выполните в ней [database/schema.sql](database/schema.sql). Маршрутку, её направления и остановки добавляйте одной транзакцией.
-3. Задайте строку подключения и запустите приложение из каталога решения.
+3. Запустите приложение и введите параметры PostgreSQL в окне подключения. Пароль используется только в текущем сеансе.
+
+При запуске из PowerShell можно передать строку подключения через переменную окружения.
 
 ```powershell
 $env:MINIBUS_DB_CONNECTION = 'Host=localhost;Database=minibus_schedule;Username=postgres;Password=<пароль>'

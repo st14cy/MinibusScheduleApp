@@ -12,6 +12,9 @@ public sealed class MinibusEditorViewModel : DataViewModel
     private readonly int id;
     private bool showsDirections;
     private string routeNumber = "";
+    private int? manufacturerId;
+    private int? modelId;
+    private IReadOnlyList<ReferenceRow> allModels = [];
 
     public MinibusEditorViewModel(IFleetService fleet, int id)
     {
@@ -68,7 +71,10 @@ public sealed class MinibusEditorViewModel : DataViewModel
     }
     public IReadOnlyList<ReferenceRow> Owners { get; private set; } = [];
     public IReadOnlyList<ReferenceRow> Drivers { get; private set; } = [];
-    public IReadOnlyList<ReferenceRow> Models { get; private set; } = [];
+    public IReadOnlyList<ReferenceRow> Manufacturers { get; private set; } = [];
+    public IReadOnlyList<ReferenceRow> Models => ManufacturerId is { } manufacturer
+        ? allModels.Where(model => model.ManufacturerId == manufacturer).ToArray()
+        : [];
     public IReadOnlyList<ReferenceRow> Stops { get; private set; } = [];
     public IReadOnlyList<DirectionStop> Directions { get; private set; } = [];
     public string Number { get; set; } = "";
@@ -79,7 +85,26 @@ public sealed class MinibusEditorViewModel : DataViewModel
     }
     public int? OwnerId { get; set; }
     public int? DriverId { get; set; }
-    public int? ModelId { get; set; }
+    public int? ManufacturerId
+    {
+        get => manufacturerId;
+        set
+        {
+            if (manufacturerId == value)
+                return;
+            Set(ref manufacturerId, value);
+            ModelId = null;
+            Notify(nameof(Models));
+            Notify(nameof(HasManufacturer));
+        }
+    }
+
+    public bool HasManufacturer => ManufacturerId.HasValue;
+    public int? ModelId
+    {
+        get => modelId;
+        set => Set(ref modelId, value);
+    }
     public string ProductionYear { get; set; } = "";
     public DateTime? ProductionDate { get; set; }
     public string Fare { get; set; } = "";
@@ -88,10 +113,12 @@ public sealed class MinibusEditorViewModel : DataViewModel
     {
         Owners = await fleet.ListAsync(ReferenceKind.Owner);
         Drivers = await fleet.ListAsync(ReferenceKind.Driver);
-        Models = await fleet.ListAsync(ReferenceKind.Model);
+        Manufacturers = await fleet.ListAsync(ReferenceKind.Manufacturer);
+        allModels = await fleet.ListAsync(ReferenceKind.Model);
         Stops = await fleet.ListAsync(ReferenceKind.Stop);
         Notify(nameof(Owners));
         Notify(nameof(Drivers));
+        Notify(nameof(Manufacturers));
         Notify(nameof(Models));
         Notify(nameof(Stops));
 
@@ -102,6 +129,7 @@ public sealed class MinibusEditorViewModel : DataViewModel
             RouteNumber = card.RouteNumber;
             OwnerId = card.OwnerId;
             DriverId = card.DriverId;
+            ManufacturerId = allModels.SingleOrDefault(x => x.Id == card.ModelId)?.ManufacturerId;
             ModelId = card.ModelId;
             ProductionYear = card.ProductionYear.ToString();
             ProductionDate = card.ProductionDate?.ToDateTime(TimeOnly.MinValue);
@@ -116,8 +144,8 @@ public sealed class MinibusEditorViewModel : DataViewModel
             Reverse = card?.ReverseStops[position - 1]
         }).ToArray();
         Notify(nameof(Directions));
-        Status = Owners.Count == 0 || Drivers.Count == 0 || Models.Count == 0 || Stops.Count == 0
-            ? "Сначала заполните справочники владельцев, водителей, марок и остановок."
+        Status = Owners.Count == 0 || Drivers.Count == 0 || Manufacturers.Count == 0 || allModels.Count == 0 || Stops.Count == 0
+            ? "Сначала заполните справочники владельцев, водителей, производителей, марок и остановок."
             : "";
     });
 }

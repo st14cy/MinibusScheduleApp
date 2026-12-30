@@ -26,9 +26,15 @@
                             <ComboBox x:Name="Driver" ItemsSource="{Binding Drivers}" DisplayMemberPath="Name"
                                       SelectedValuePath="Id" SelectedValue="{Binding DriverId}" />
                         </StackPanel>
+                        <StackPanel Width="180" Margin="0,0,10,5">
+                            <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />
+                            <ComboBox x:Name="Manufacturer" ItemsSource="{Binding Manufacturers}" DisplayMemberPath="Name"
+                                      SelectedValuePath="Id" SelectedValue="{Binding ManufacturerId}" />
+                        </StackPanel>
                         <StackPanel Width="150" Margin="0,0,10,5">
                             <Label Content="Марка" Target="{Binding ElementName=Model}" />
                             <ComboBox x:Name="Model" ItemsSource="{Binding Models}" DisplayMemberPath="Name"
+                                      IsEnabled="{Binding HasManufacturer}"
                                       SelectedValuePath="Id" SelectedValue="{Binding ModelId}" />
                         </StackPanel>
                         <StackPanel Width="110" Margin="0,0,10,5">

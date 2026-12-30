@@ -18,10 +18,6 @@
                     <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" />
                 </StackPanel>
                 <StackPanel Width="120" Margin="0,0,10,0">
-                    <Label Content="Маршрут" Target="{Binding ElementName=Route}" />
-                    <ComboBox x:Name="Route" ItemsSource="{Binding RouteNumbers}" SelectedItem="{Binding RouteNumber}" />
-                </StackPanel>
-                <StackPanel Width="120" Margin="0,0,10,0">
                     <Label Content="Тип" Target="{Binding ElementName=TypePicker}" />
                     <ComboBox x:Name="TypePicker" ItemsSource="{Binding Types}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedType}" />

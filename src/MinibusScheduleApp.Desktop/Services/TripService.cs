@@ -19,7 +19,7 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
     {
         await using var db = await factory.CreateDbContextAsync();
         return await db.Set<Route>().OrderBy(x => x.Minibus.RouteNumber).ThenBy(x => x.Direction)
-            .Select(x => new RouteChoice(x.Id, x.Minibus.RouteNumber, x.Direction, x.Minibus.Fare))
+            .Select(x => new RouteChoice(x.Id, x.Minibus.RouteNumber, x.Direction, x.Minibus.Fare, x.Minibus.DriverId))
             .ToListAsync();
     }
 
@@ -50,6 +50,9 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
         {
             var route = await db.Set<Route>().Include(x => x.Minibus).Include(x => x.Stops)
                 .SingleOrDefaultAsync(x => x.Id == plan.RouteId) ?? throw new ArgumentException("Выберите маршрут.");
+            if (plan.DriverId is { } driverId && (route.Minibus.DriverId != driverId
+                || await db.Minibuses.AnyAsync(x => x.DriverId == driverId && x.Id != route.MinibusId)))
+                throw new ArgumentException("Назначение маршрутки изменилось. Откройте форму рейса заново.");
             trip = new Trip
             {
                 RouteId = route.Id, DriverId = plan.DriverId ?? route.Minibus.DriverId, Fare = route.Minibus.Fare,

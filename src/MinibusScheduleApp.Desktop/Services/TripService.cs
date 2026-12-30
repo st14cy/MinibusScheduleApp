@@ -8,11 +8,18 @@ namespace MinibusScheduleApp.Desktop.Services;
 
 public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : ITripService
 {
+    public async Task<IReadOnlyList<ReferenceRow>> ListDriversAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Set<Driver>().OrderBy(x => x.FullName)
+            .Select(x => new ReferenceRow(x.Id, x.FullName, null, x.LicenseIssuedOn, null, null)).ToListAsync();
+    }
+
     public async Task<IReadOnlyList<RouteChoice>> ListRoutesAsync()
     {
         await using var db = await factory.CreateDbContextAsync();
         return await db.Set<Route>().OrderBy(x => x.Minibus.RouteNumber).ThenBy(x => x.Direction)
-            .Select(x => new RouteChoice(x.Id, x.Minibus.RouteNumber, x.Direction, x.Minibus.Driver.FullName, x.Minibus.Fare))
+            .Select(x => new RouteChoice(x.Id, x.Minibus.RouteNumber, x.Direction, x.Minibus.Fare))
             .ToListAsync();
     }
 
@@ -45,7 +52,7 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
                 .SingleOrDefaultAsync(x => x.Id == plan.RouteId) ?? throw new ArgumentException("Выберите маршрут.");
             trip = new Trip
             {
-                RouteId = route.Id, DriverId = route.Minibus.DriverId, Fare = route.Minibus.Fare,
+                RouteId = route.Id, DriverId = plan.DriverId ?? route.Minibus.DriverId, Fare = route.Minibus.Fare,
                 Number = plan.Number, ServiceDate = plan.ServiceDate
             };
             foreach (var routeStop in route.Stops)

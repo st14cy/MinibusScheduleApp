@@ -17,10 +17,19 @@
                     <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDate}" />
                     <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" />
                 </StackPanel>
-                <StackPanel Width="240" Margin="0,0,10,0">
-                    <Label Content="Маршрут и направление" Target="{Binding ElementName=Route}" />
-                    <ComboBox x:Name="Route" ItemsSource="{Binding Routes}" DisplayMemberPath="Label"
-                              SelectedItem="{Binding SelectedRoute}" />
+                <StackPanel Width="120" Margin="0,0,10,0">
+                    <Label Content="Маршрут" Target="{Binding ElementName=Route}" />
+                    <ComboBox x:Name="Route" ItemsSource="{Binding RouteNumbers}" SelectedItem="{Binding RouteNumber}" />
+                </StackPanel>
+                <StackPanel Width="120" Margin="0,0,10,0">
+                    <Label Content="Тип" Target="{Binding ElementName=TypePicker}" />
+                    <ComboBox x:Name="TypePicker" ItemsSource="{Binding Types}" DisplayMemberPath="Label"
+                              SelectedItem="{Binding SelectedType}" />
+                </StackPanel>
+                <StackPanel Width="220" Margin="0,0,10,0">
+                    <Label Content="Водитель" Target="{Binding ElementName=DriverPicker}" />
+                    <ComboBox x:Name="DriverPicker" ItemsSource="{Binding Drivers}" DisplayMemberPath="Name"
+                              SelectedValuePath="Id" SelectedValue="{Binding DriverId}" />
                 </StackPanel>
                 <StackPanel Width="90" Margin="0,0,10,0">
                     <Label Content="№ рейса" Target="{Binding ElementName=TripNumber}" />

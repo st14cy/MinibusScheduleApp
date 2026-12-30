@@ -77,7 +77,7 @@ public sealed class ReportViewModel : DataViewModel
         if (report != SelectedReport)
             return;
         Result = table.DefaultView;
-        Status = message ?? (table.Rows.Count == 0 ? "Нет данных для отчёта." : $"Строк: {table.Rows.Count}.");
+        Status = message ?? (table.Rows.Count == 0 ? "Нет данных для отчёта." : "");
     });
 
     private async Task<DataTable> ReplacementAsync()

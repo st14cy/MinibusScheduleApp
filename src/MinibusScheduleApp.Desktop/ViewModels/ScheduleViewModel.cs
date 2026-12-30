@@ -105,7 +105,7 @@ public sealed class ScheduleViewModel : DataViewModel
             loaded = true;
             Notify(nameof(RouteNumbers));
             Notify(nameof(Rows));
-            Status = trips.Count == 0 ? "На эту дату нет рейсов." : $"Рейсов за дату: {trips.Count}.";
+            Status = trips.Count == 0 ? "На эту дату нет рейсов." : "";
         });
     }
 

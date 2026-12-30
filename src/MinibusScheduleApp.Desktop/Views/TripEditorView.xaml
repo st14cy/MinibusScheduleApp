@@ -3,12 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              DataContextChanged="BindColumns">
     <DockPanel Margin="12" IsEnabled="{Binding CanEdit}">
-        <StatusBar DockPanel.Dock="Bottom"><TextBlock Text="{Binding Status}" /></StatusBar>
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button DockPanel.Dock="Left" Content="{Binding BackLabel}" Command="{Binding CloseCommand}" />
-            <Button DockPanel.Dock="Right" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
-            <TextBlock />
-        </DockPanel>
+        <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="{Binding Status}" />
+        </StatusBar>
+        <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0">
+            <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+            <Button Content="{Binding BackLabel}" Command="{Binding CloseCommand}" />
+        </WrapPanel>
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="{Binding Breadcrumb}" />
             <TextBlock Text="{Binding Title}" FontSize="20" Margin="0,4,0,8" />

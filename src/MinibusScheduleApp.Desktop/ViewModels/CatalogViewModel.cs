@@ -26,7 +26,7 @@ public sealed class CatalogViewModel : DataViewModel
         {
             minibuses = await reader.ListMinibusesAsync(CancellationToken.None);
             Notify(nameof(Rows));
-            Status = minibuses.Count == 0 ? "В справочнике пока нет маршруток." : $"Записей: {minibuses.Count}.";
+            Status = minibuses.Count == 0 ? "В справочнике пока нет маршруток." : "";
         });
 
     public ICommand RefreshCommand { get; }

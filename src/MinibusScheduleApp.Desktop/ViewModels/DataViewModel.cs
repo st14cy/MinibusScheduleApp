@@ -12,10 +12,17 @@ public abstract class DataViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool CanEdit => !isBusy;
+    public bool HasStatus => status.Length > 0;
     public string Status
     {
         get => status;
-        protected set => Set(ref status, value);
+        protected set
+        {
+            if (status == value)
+                return;
+            Set(ref status, value);
+            Notify(nameof(HasStatus));
+        }
     }
 
     protected void Set<T>(ref T field, T value, [CallerMemberName] string? property = null)

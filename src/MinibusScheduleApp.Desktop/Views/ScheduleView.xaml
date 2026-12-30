@@ -2,7 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="LoadSchedule">
     <DockPanel Margin="12">
-        <StatusBar DockPanel.Dock="Bottom"><TextBlock Text="{Binding Status}" /></StatusBar>
+        <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="{Binding Status}" />
+        </StatusBar>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button DockPanel.Dock="Right" Content="Создать рейс" Command="{Binding AddTripCommand}" Padding="10,3" />
             <TextBlock Text="Расписание" FontSize="20" />

@@ -32,7 +32,7 @@ public sealed class ReferenceEditorViewModel : DataViewModel
         CloseCommand = new AsyncCommand(_ =>
         {
             IsEditorOpen = false;
-            Status = rows.Count == 0 ? "Добавьте первую запись." : $"Записей: {rows.Count}.";
+            Status = rows.Count == 0 ? "Добавьте первую запись." : "";
             return Task.CompletedTask;
         });
         SaveCommand = new AsyncCommand(_ => ReadAsync(async () =>
@@ -136,7 +136,7 @@ public sealed class ReferenceEditorViewModel : DataViewModel
             Notify(nameof(Manufacturers));
         }
         await LoadRowsAsync();
-        Status = rows.Count == 0 ? "Добавьте первую запись." : $"Записей: {rows.Count}.";
+        Status = rows.Count == 0 ? "Добавьте первую запись." : "";
     });
 
     private async Task LoadRowsAsync()

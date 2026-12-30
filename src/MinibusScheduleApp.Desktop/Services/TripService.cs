@@ -28,7 +28,8 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
         var times = plan.Stops.OrderBy(x => x.Position).ToArray();
         if (plan.Number <= 0)
             throw new ArgumentException("Номер рейса должен быть положительным целым числом.");
-        if (times.Length != 10 || times.Where((stop, index) => stop.Position != index + 1).Any())
+        if (times.Length == 0 || (plan.Id == 0 &&
+            (times.Length != 10 || times.Where((stop, index) => stop.Position != index + 1).Any())))
             throw new ArgumentException("В плане рейса должно быть десять остановок по порядку.");
         if (DateOnly.FromDateTime(times[0].Planned) != plan.ServiceDate
             || times.Zip(times.Skip(1)).Any(pair => pair.First.Planned > pair.Second.Planned))
@@ -57,12 +58,12 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
                 ?? throw new ArgumentException("Рейс больше не доступен.");
         }
 
-        if (trip.Stops.Count != times.Length)
-            throw new ArgumentException("В рейсе не хватает остановок.");
+        var storedStops = trip.Stops.OrderBy(x => x.Position).ToArray();
+        if (!storedStops.Select(x => x.Position).SequenceEqual(times.Select(x => x.Position)))
+            throw new ArgumentException("Остановки рейса изменились. Откройте рейс заново.");
 
-        foreach (var stop in trip.Stops)
+        foreach (var (stop, time) in storedStops.Zip(times))
         {
-            var time = times[stop.Position - 1];
             if (time.StopId is { } stopId && stopId != stop.StopId)
                 throw new ArgumentException("Остановки маршрута изменились. Загрузите их заново.");
             stop.PlannedArrival = DateTime.SpecifyKind(time.Planned, DateTimeKind.Unspecified);

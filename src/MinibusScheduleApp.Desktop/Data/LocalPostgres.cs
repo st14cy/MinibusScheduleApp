@@ -86,7 +86,7 @@ public sealed class LocalPostgres(string folder)
         };
         EnsureDatabase(settings);
         settings.Database = DatabaseName;
-        EnsureSchema(settings);
+        EnsureSchemaAndData(settings);
         settings.Pooling = true;
         return settings.ConnectionString;
     }
@@ -104,19 +104,26 @@ public sealed class LocalPostgres(string folder)
         create.ExecuteNonQuery();
     }
 
-    private static void EnsureSchema(NpgsqlConnectionStringBuilder settings)
+    private static void EnsureSchemaAndData(NpgsqlConnectionStringBuilder settings)
     {
         using var connection = new NpgsqlConnection(settings.ConnectionString);
         connection.Open();
-        using var check = new NpgsqlCommand("SELECT to_regclass('public.owners') IS NOT NULL", connection);
-        if (check.ExecuteScalar() is true)
-            return;
+        using var transaction = connection.BeginTransaction();
+        using var check = new NpgsqlCommand("SELECT to_regclass('public.owners') IS NOT NULL", connection, transaction);
+        if (check.ExecuteScalar() is not true)
+            ExecuteSqlResource(connection, transaction, "schema.sql");
 
-        using var schema = typeof(LocalPostgres).Assembly.GetManifestResourceStream("MinibusScheduleApp.schema.sql")
-            ?? throw new InvalidOperationException("Схема базы не найдена в приложении.");
-        using var reader = new StreamReader(schema);
-        using var create = new NpgsqlCommand(reader.ReadToEnd(), connection);
-        create.ExecuteNonQuery();
+        ExecuteSqlResource(connection, transaction, "seed.sql");
+        transaction.Commit();
+    }
+
+    private static void ExecuteSqlResource(NpgsqlConnection connection, NpgsqlTransaction transaction, string fileName)
+    {
+        using var script = typeof(LocalPostgres).Assembly.GetManifestResourceStream($"MinibusScheduleApp.{fileName}")
+            ?? throw new InvalidOperationException($"Файл {fileName} не найден в приложении.");
+        using var reader = new StreamReader(script);
+        using var command = new NpgsqlCommand(reader.ReadToEnd(), connection, transaction);
+        command.ExecuteNonQuery();
     }
 
     private static string FindPostgresBin()

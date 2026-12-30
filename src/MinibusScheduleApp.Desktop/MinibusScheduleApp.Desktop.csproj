@@ -11,5 +11,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <EmbeddedResource Include="../../database/schema.sql" LogicalName="MinibusScheduleApp.schema.sql" />
+    <EmbeddedResource Include="../../database/seed.sql" LogicalName="MinibusScheduleApp.seed.sql" />
   </ItemGroup>
 </Project>

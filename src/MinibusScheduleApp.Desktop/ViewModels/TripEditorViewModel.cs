@@ -65,6 +65,9 @@ public sealed class TripEditorViewModel : DataViewModel
         ? $"Расписание / {trip.ServiceDate:dd.MM.yyyy} / Рейс № {trip.TripNumber}"
         : "Расписание / Планирование";
     public string? Vehicle => existing?.MinibusNumber;
+    public string? TripType => existing is { } trip
+        ? trip.Direction == Models.Direction.Forward ? "Прямое" : "Обратное"
+        : null;
     public bool IsPlanMode => IsNew || SelectedMode == 1;
     public bool IsFactMode => !IsPlanMode;
     public string SaveLabel => IsPlanMode ? "Сохранить план" : "Сохранить факт";

@@ -22,7 +22,7 @@
                               IsEditable="True" Width="140" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
-                    <Label Content="Направление" Target="{Binding ElementName=DirectionFilter}" />
+                    <Label Content="Тип рейса" Target="{Binding ElementName=DirectionFilter}" />
                     <ComboBox x:Name="DirectionFilter" ItemsSource="{Binding Directions}"
                               SelectedItem="{Binding SelectedDirection}"
                               DisplayMemberPath="Label" Width="170" />
@@ -33,24 +33,21 @@
                         Padding="10,3" />
             </WrapPanel>
         </GroupBox>
-        <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+        <DataGrid x:Name="ScheduleGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False"
+                  IsReadOnly="True" CanUserAddRows="False" MouseDoubleClick="EditTrip"
+                  ToolTip="Дважды щёлкните по рейсу для редактирования">
+            <DataGrid.InputBindings>
+                <KeyBinding Key="Enter" Command="{Binding OpenTripCommand}"
+                            CommandParameter="{Binding SelectedItem, ElementName=ScheduleGrid}" />
+            </DataGrid.InputBindings>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Отправление" Binding="{Binding Trip.Departure, StringFormat=HH:mm}" />
                 <DataGridTextColumn Header="Маршрут" Binding="{Binding Trip.RouteNumber}" />
                 <DataGridTextColumn Header="Рейс" Binding="{Binding Trip.TripNumber}" />
-                <DataGridTextColumn Header="Направление" Binding="{Binding Direction}" />
+                <DataGridTextColumn Header="Тип рейса" Binding="{Binding Direction}" />
                 <DataGridTextColumn Header="Остановки" Binding="{Binding Stops}" Width="*" />
                 <DataGridTextColumn Header="Водитель" Binding="{Binding Trip.Driver}" Width="*" />
                 <DataGridTextColumn Header="Факт" Binding="{Binding Actual}" />
-                <DataGridTemplateColumn Header="Карточка">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <Button Content="Открыть" Padding="6,1" Margin="2"
-                                    Command="{Binding DataContext.OpenTripCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                    CommandParameter="{Binding}" />
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

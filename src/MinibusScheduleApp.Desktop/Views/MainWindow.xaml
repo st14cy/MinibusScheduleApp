@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:MinibusScheduleApp.Desktop.ViewModels"
         xmlns:views="clr-namespace:MinibusScheduleApp.Desktop.Views"
         Title="Расписание маршруток" Width="1384" Height="800" MinWidth="780" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Language="ru-RU">
+        Style="{StaticResource WindowStyle}" WindowStartupLocation="CenterScreen" Language="ru-RU">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:ScheduleViewModel}"><views:ScheduleView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TripEditorViewModel}"><views:TripEditorView /></DataTemplate>
@@ -13,26 +13,26 @@
         <DataTemplate DataType="{x:Type vm:ReferenceEditorViewModel}"><views:ReferenceView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ReportViewModel}"><views:ReportView /></DataTemplate>
     </Window.Resources>
-    <Grid>
+    <Grid Background="{StaticResource WindowBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="204" />
+            <ColumnDefinition Width="208" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListBox x:Name="Navigation" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
-                 AutomationProperties.Name="Навигация">
-            <ListBoxItem Content="Расписание" Tag="{x:Static vm:NavigationPage.Schedule}" Padding="12,5" />
-            <ListBoxItem Content="Справочники" IsEnabled="False" Margin="0,6,0,0" Padding="12,5" />
-            <ListBoxItem Content="Маршрутки" Tag="{x:Static vm:NavigationPage.Minibuses}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Владельцы" Tag="{x:Static vm:NavigationPage.Owners}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Водители" Tag="{x:Static vm:NavigationPage.Drivers}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Производители" Tag="{x:Static vm:NavigationPage.Manufacturers}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Марки" Tag="{x:Static vm:NavigationPage.Models}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Остановки" Tag="{x:Static vm:NavigationPage.Stops}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Отчёты" IsEnabled="False" Margin="0,6,0,0" Padding="12,5" />
-            <ListBoxItem Content="Замена транспорта" Tag="{x:Static vm:NavigationPage.Replacement}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Длительность маршрутов" Tag="{x:Static vm:NavigationPage.Duration}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Средняя выручка" Tag="{x:Static vm:NavigationPage.Revenue}" Padding="22,5,4,5" />
-            <ListBoxItem Content="Опоздания водителей" Tag="{x:Static vm:NavigationPage.Delays}" Padding="22,5,4,5" />
+                 Style="{StaticResource NavigationStyle}" AutomationProperties.Name="Навигация">
+            <ListBoxItem Content="Расписание" Tag="{x:Static vm:NavigationPage.Schedule}" FontWeight="SemiBold" />
+            <ListBoxItem Content="Справочники" Style="{StaticResource NavigationSectionStyle}" />
+            <ListBoxItem Content="Маршрутки" Tag="{x:Static vm:NavigationPage.Minibuses}" />
+            <ListBoxItem Content="Владельцы" Tag="{x:Static vm:NavigationPage.Owners}" />
+            <ListBoxItem Content="Водители" Tag="{x:Static vm:NavigationPage.Drivers}" />
+            <ListBoxItem Content="Производители" Tag="{x:Static vm:NavigationPage.Manufacturers}" />
+            <ListBoxItem Content="Марки" Tag="{x:Static vm:NavigationPage.Models}" />
+            <ListBoxItem Content="Остановки" Tag="{x:Static vm:NavigationPage.Stops}" />
+            <ListBoxItem Content="Отчёты" Style="{StaticResource NavigationSectionStyle}" />
+            <ListBoxItem Content="Замена транспорта" Tag="{x:Static vm:NavigationPage.Replacement}" />
+            <ListBoxItem Content="Длительность маршрутов" Tag="{x:Static vm:NavigationPage.Duration}" />
+            <ListBoxItem Content="Средняя выручка" Tag="{x:Static vm:NavigationPage.Revenue}" />
+            <ListBoxItem Content="Опоздания водителей" Tag="{x:Static vm:NavigationPage.Delays}" />
         </ListBox>
         <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentContent}"
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

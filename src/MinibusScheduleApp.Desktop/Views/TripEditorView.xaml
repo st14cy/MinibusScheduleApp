@@ -6,12 +6,12 @@
             <TextBlock Text="{Binding Status}" />
         </StatusBar>
         <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0">
-            <Button Content="Сохранить план" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+            <Button Content="Сохранить план" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
             <Button Content="Отмена" Command="{Binding CloseCommand}" />
         </WrapPanel>
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Расписание / Планирование" />
-            <TextBlock Text="Новый рейс" FontSize="20" Margin="0,4,0,8" />
+            <TextBlock Text="Новый рейс" Style="{StaticResource HeadingStyle}" Margin="0,4,0,8" />
             <WrapPanel Margin="0,0,0,8">
                 <StackPanel Width="150" Margin="0,0,10,0">
                     <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDate}" />

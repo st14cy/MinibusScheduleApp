@@ -18,6 +18,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
                 FROM minibuses m
                 JOIN owners o ON o.id = m.owner_id
                 JOIN vehicle_models vm ON vm.id = m.vehicle_model_id
+                WHERE m.deleted_at IS NULL
             )
             SELECT * FROM candidates
             WHERE extract(year FROM "ReplacementDate") = {year}
@@ -37,6 +38,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
                            - min(s.planned_arrival) FILTER (WHERE s.position = 1)
                        )) / 60 AS minutes
                 FROM trips t JOIN trip_stops s ON s.trip_id = t.id
+                WHERE t.deleted_at IS NULL
                 GROUP BY t.id
                 HAVING count(*) = 10
             ), per_direction AS (
@@ -69,7 +71,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
                        coalesce(sum(s.boarded_passengers) * t.fare, 0) AS revenue
                 FROM trips t JOIN routes r ON r.id = t.route_id
                 LEFT JOIN trip_stops s ON s.trip_id = t.id
-                WHERE t.service_date BETWEEN {from} AND {to}
+                WHERE t.deleted_at IS NULL AND t.service_date BETWEEN {from} AND {to}
                 GROUP BY t.id, r.minibus_id, r.direction
             ), per_day AS (
                 SELECT minibus_id, service_date, bool_and(complete) AS complete,
@@ -108,7 +110,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
             FROM trips t JOIN drivers d ON d.id = t.driver_id
             JOIN routes r ON r.id = t.route_id JOIN minibuses m ON m.id = r.minibus_id
             LEFT JOIN trip_stops s ON s.trip_id = t.id
-            WHERE m.route_number = {number}
+            WHERE m.route_number = {number} AND t.deleted_at IS NULL
             GROUP BY d.id
             ORDER BY "Seconds" DESC, d.full_name, d.id
             """).ToListAsync();

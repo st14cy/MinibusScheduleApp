@@ -29,6 +29,7 @@ public static class DatabaseInitializer
         if (check.ExecuteScalar() is not true)
             ExecuteSqlResource(connection, transaction, "schema.sql");
 
+        ExecuteSqlResource(connection, transaction, "record_history.sql");
         ExecuteSqlResource(connection, transaction, "seed.sql");
         transaction.Commit();
     }

@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <EmbeddedResource Include="../../database/schema.sql" LogicalName="MinibusScheduleApp.schema.sql" />
     <EmbeddedResource Include="../../database/seed.sql" LogicalName="MinibusScheduleApp.seed.sql" />
+    <EmbeddedResource Include="../../database/record_history.sql" LogicalName="MinibusScheduleApp.record_history.sql" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

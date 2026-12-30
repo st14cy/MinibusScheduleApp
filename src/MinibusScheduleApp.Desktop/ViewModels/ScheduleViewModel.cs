@@ -26,12 +26,21 @@ public sealed class ScheduleViewModel : DataViewModel
         ResetCommand = new AsyncCommand(_ => ResetAsync());
         SaveCommand = new AsyncCommand(_ => SaveAsync());
         AddTripCommand = new AsyncCommand(_ => ShowEditorAsync());
+        DeleteCommand = new AsyncCommand(row => row is ScheduleItem item ? ReadAsync(async () =>
+        {
+            await tripService.DeleteAsync(item.Trip.Id);
+            stops = stops.Where(x => x.Trip.Id != item.Trip.Id).ToArray();
+            Notify(nameof(RouteNumbers));
+            Notify(nameof(Rows));
+            Status = "Рейс удалён.";
+        }) : Task.CompletedTask);
     }
 
     public ICommand RefreshCommand { get; }
     public ICommand ResetCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand AddTripCommand { get; }
+    public ICommand DeleteCommand { get; }
     public IReadOnlyList<DirectionOption> Directions { get; } =
         [new("Оба направления", null), new("Прямое", Direction.Forward), new("Обратное", Direction.Reverse)];
 

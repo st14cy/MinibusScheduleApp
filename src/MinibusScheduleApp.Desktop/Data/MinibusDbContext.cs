@@ -28,10 +28,12 @@ public sealed class MinibusDbContext(DbContextOptions<MinibusDbContext> options)
 
         foreach (var entity in model.Model.GetEntityTypes())
         {
+            model.Entity(entity.ClrType).Property<DateTime?>("DeletedAt");
             foreach (var property in entity.GetProperties())
             {
                 property.SetColumnName(JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Name));
             }
         }
+        model.Entity<Trip>().HasQueryFilter(x => EF.Property<DateTime?>(x, "DeletedAt") == null);
     }
 }

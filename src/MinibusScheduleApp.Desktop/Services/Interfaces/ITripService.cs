@@ -8,4 +8,5 @@ public interface ITripService
     Task<IReadOnlyList<ReferenceRow>> ListDriversAsync();
     Task<IReadOnlyList<PlanStop>> ListStopsAsync(int routeId);
     Task<int> SaveAsync(TripPlan plan);
+    Task DeleteAsync(int id);
 }

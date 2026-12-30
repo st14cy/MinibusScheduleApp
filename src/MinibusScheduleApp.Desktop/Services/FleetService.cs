@@ -13,19 +13,60 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
         await using var db = await factory.CreateDbContextAsync();
         return kind switch
         {
-            ReferenceKind.Owner => await db.Set<Owner>().OrderBy(x => x.FullName)
+            ReferenceKind.Owner => await Active<Owner>(db).OrderBy(x => x.FullName)
                 .Select(x => new ReferenceRow(x.Id, x.FullName, null, null, null, null)).ToListAsync(),
-            ReferenceKind.Driver => await db.Set<Driver>().OrderBy(x => x.FullName)
+            ReferenceKind.Driver => await Active<Driver>(db).OrderBy(x => x.FullName)
                 .Select(x => new ReferenceRow(x.Id, x.FullName, null, x.LicenseIssuedOn, null, null)).ToListAsync(),
-            ReferenceKind.Manufacturer => await db.Set<Manufacturer>().OrderBy(x => x.Name)
+            ReferenceKind.Manufacturer => await Active<Manufacturer>(db).OrderBy(x => x.Name)
                 .Select(x => new ReferenceRow(x.Id, x.Name, x.Country, null, null, null)).ToListAsync(),
-            ReferenceKind.Model => await db.Set<VehicleModel>().OrderBy(x => x.Name)
+            ReferenceKind.Model => await Active<VehicleModel>(db).OrderBy(x => x.Name)
                 .Select(x => new ReferenceRow(x.Id, x.Name, null, null, x.ManufacturerId, x.Manufacturer.Name)).ToListAsync(),
-            ReferenceKind.Stop => await db.Set<Stop>().OrderBy(x => x.Name)
+            ReferenceKind.Stop => await Active<Stop>(db).OrderBy(x => x.Name)
                 .Select(x => new ReferenceRow(x.Id, x.Name, null, null, null, null)).ToListAsync(),
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
     }
+
+    public async Task DeleteReferenceAsync(ReferenceKind kind, int id)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var used = kind switch
+        {
+            ReferenceKind.Owner => await Active<Minibus>(db).AnyAsync(x => x.OwnerId == id),
+            ReferenceKind.Driver => await Active<Minibus>(db).AnyAsync(x => x.DriverId == id),
+            ReferenceKind.Manufacturer => await Active<VehicleModel>(db).AnyAsync(x => x.ManufacturerId == id),
+            ReferenceKind.Model => await Active<Minibus>(db).AnyAsync(x => x.VehicleModelId == id),
+            ReferenceKind.Stop => await db.Set<RouteStop>().AnyAsync(x => x.StopId == id
+                && EF.Property<DateTime?>(x.Route.Minibus, "DeletedAt") == null),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        if (used)
+            throw new ArgumentException("Запись используется. Сначала измените связанные записи.");
+
+        var type = kind switch
+        {
+            ReferenceKind.Owner => typeof(Owner),
+            ReferenceKind.Driver => typeof(Driver),
+            ReferenceKind.Manufacturer => typeof(Manufacturer),
+            ReferenceKind.Model => typeof(VehicleModel),
+            _ => typeof(Stop)
+        };
+        var record = await db.FindAsync(type, id);
+        if (record is null)
+            return;
+        var deleted = db.Entry(record).Property("DeletedAt");
+        deleted.CurrentValue ??= DateTime.UtcNow;
+        await db.SaveChangesAsync();
+    }
+
+    public async Task DeleteMinibusAsync(int id)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        await db.Database.ExecuteSqlAsync($"UPDATE minibuses SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL");
+    }
+
+    private static IQueryable<T> Active<T>(MinibusDbContext db) where T : class =>
+        db.Set<T>().Where(x => EF.Property<DateTime?>(x, "DeletedAt") == null);
 
     public async Task SaveReferenceAsync(ReferenceKind kind, ReferenceRow input)
     {

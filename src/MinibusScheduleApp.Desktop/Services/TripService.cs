@@ -11,14 +11,15 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
     public async Task<IReadOnlyList<ReferenceRow>> ListDriversAsync()
     {
         await using var db = await factory.CreateDbContextAsync();
-        return await db.Set<Driver>().OrderBy(x => x.FullName)
+        return await db.Set<Driver>().Where(x => EF.Property<DateTime?>(x, "DeletedAt") == null).OrderBy(x => x.FullName)
             .Select(x => new ReferenceRow(x.Id, x.FullName, null, x.LicenseIssuedOn, null, null)).ToListAsync();
     }
 
     public async Task<IReadOnlyList<RouteChoice>> ListRoutesAsync()
     {
         await using var db = await factory.CreateDbContextAsync();
-        return await db.Set<Route>().OrderBy(x => x.Minibus.RouteNumber).ThenBy(x => x.Direction)
+        return await db.Set<Route>().Where(x => EF.Property<DateTime?>(x.Minibus, "DeletedAt") == null)
+            .OrderBy(x => x.Minibus.RouteNumber).ThenBy(x => x.Direction)
             .Select(x => new RouteChoice(x.Id, x.Minibus.RouteNumber, x.Direction, x.Minibus.Fare, x.Minibus.DriverId))
             .ToListAsync();
     }
@@ -48,8 +49,11 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
         Trip trip;
         if (plan.Id == 0)
         {
+            if (await db.Trips.AnyAsync(x => x.ServiceDate == plan.ServiceDate && x.Number == plan.Number))
+                throw new ArgumentException("На эту дату уже есть рейс с таким номером.");
             var route = await db.Set<Route>().Include(x => x.Minibus).Include(x => x.Stops)
-                .SingleOrDefaultAsync(x => x.Id == plan.RouteId) ?? throw new ArgumentException("Выберите маршрут.");
+                .SingleOrDefaultAsync(x => x.Id == plan.RouteId && EF.Property<DateTime?>(x.Minibus, "DeletedAt") == null)
+                ?? throw new ArgumentException("Маршрутка больше не доступна.");
             if (plan.DriverId is { } driverId && (route.Minibus.DriverId != driverId
                 || await db.Minibuses.AnyAsync(x => x.DriverId == driverId && x.Id != route.MinibusId)))
                 throw new ArgumentException("Назначение маршрутки изменилось. Откройте форму рейса заново.");
@@ -82,5 +86,11 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
         }
         await db.SaveChangesAsync();
         return trip.Id;
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        await db.Database.ExecuteSqlAsync($"UPDATE trips SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL");
     }
 }

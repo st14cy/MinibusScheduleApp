@@ -8,4 +8,6 @@ public interface IFleetService
     Task SaveReferenceAsync(ReferenceKind kind, ReferenceRow input);
     Task<MinibusCard> GetMinibusAsync(int id);
     Task SaveMinibusAsync(MinibusCard input);
+    Task DeleteReferenceAsync(ReferenceKind kind, int id);
+    Task DeleteMinibusAsync(int id);
 }

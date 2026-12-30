@@ -6,7 +6,6 @@
             <TextBlock Text="{Binding Status}" />
         </StatusBar>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-            <Button DockPanel.Dock="Right" Content="Создать рейс" Command="{Binding AddTripCommand}" Padding="10,3" />
             <TextBlock Text="Расписание" FontSize="20" />
         </DockPanel>
         <GroupBox DockPanel.Dock="Top" Header="Фильтры рейсов" Margin="0,0,0,12">
@@ -33,11 +32,13 @@
                         Padding="10,3" />
             </WrapPanel>
         </GroupBox>
-        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button Content="Сохранить" Command="{Binding SaveCommand}" />
-            <TextBlock Margin="12,0,0,0" Text="Дата и время: ДД.ММ.ГГГГ ЧЧ:ММ" />
-        </WrapPanel>
-        <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="False"
+        <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Left" Content="Добавить" Command="{Binding AddTripCommand}" />
+            <Button DockPanel.Dock="Left" Content="Изменить" Click="EditSelectedStop" Margin="8,0,0,0" />
+            <Button DockPanel.Dock="Right" Content="Удалить рейс" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
+            <Button DockPanel.Dock="Left" Content="Сохранить" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
+        </DockPanel>
+        <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="False"
                   CanUserDeleteRows="False" IsEnabled="{Binding CanEdit}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Дата" Binding="{Binding Trip.ServiceDate, StringFormat=dd.MM.yyyy}" IsReadOnly="True" />
@@ -46,7 +47,7 @@
                 <DataGridTextColumn Header="Тип рейса" Binding="{Binding Direction}" IsReadOnly="True" />
                 <DataGridTextColumn Header="№ остановки" Binding="{Binding Entry.Position}" IsReadOnly="True" />
                 <DataGridTextColumn Header="Остановка" Binding="{Binding Entry.Stop}" Width="*" IsReadOnly="True" />
-                <DataGridTextColumn Header="План прибытия" Binding="{Binding Entry.Planned, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn x:Name="PlannedColumn" Header="План прибытия" Binding="{Binding Entry.Planned, UpdateSourceTrigger=PropertyChanged}" />
                 <DataGridTextColumn Header="Факт прибытия" Binding="{Binding Entry.Actual, UpdateSourceTrigger=PropertyChanged}" />
                 <DataGridTextColumn Header="Вошло" Binding="{Binding Entry.Boarded, UpdateSourceTrigger=PropertyChanged}" />
             </DataGrid.Columns>

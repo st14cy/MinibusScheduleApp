@@ -14,23 +14,18 @@
                     <TextBox x:Name="ReferenceSearch" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                              Width="260" HorizontalAlignment="Left" />
                 </StackPanel>
-                <Button DockPanel.Dock="Bottom" Content="{Binding AddLabel}" Command="{Binding NewCommand}"
-                        HorizontalAlignment="Right" Margin="0,8,0,0" />
-                <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
+                <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
+                    <Button DockPanel.Dock="Left" Content="Добавить" Command="{Binding NewCommand}" />
+                    <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />
+                    <Button DockPanel.Dock="Right" Content="Удалить" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
+                </DockPanel>
+                <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="*" />
                         <DataGridTextColumn x:Name="CountryColumn" Header="Страна" Binding="{Binding Country}" Width="*" />
                         <DataGridTextColumn x:Name="LicenseColumn" Header="Дата получения прав"
                                             Binding="{Binding LicenseDate, StringFormat=dd.MM.yyyy}" />
                         <DataGridTextColumn x:Name="ManufacturerColumn" Header="Производитель" Binding="{Binding Manufacturer}" Width="*" />
-                        <DataGridTemplateColumn Header="Карточка">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Открыть" CommandParameter="{Binding}"
-                                            Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>

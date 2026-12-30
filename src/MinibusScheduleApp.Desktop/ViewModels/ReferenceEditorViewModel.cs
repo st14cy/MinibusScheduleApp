@@ -35,6 +35,12 @@ public sealed class ReferenceEditorViewModel : DataViewModel
             Status = rows.Count == 0 ? "Добавьте первую запись." : "";
             return Task.CompletedTask;
         });
+        DeleteCommand = new AsyncCommand(row => row is ReferenceRow reference ? ReadAsync(async () =>
+        {
+            await fleet.DeleteReferenceAsync(kind, reference.Id);
+            await LoadRowsAsync();
+            Status = "Запись удалена.";
+        }) : Task.CompletedTask);
         SaveCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
             await fleet.SaveReferenceAsync(kind, new(
@@ -81,6 +87,7 @@ public sealed class ReferenceEditorViewModel : DataViewModel
         .Where(x => x.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToArray();
     public ICommand NewCommand { get; }
     public ICommand OpenCommand { get; }
+    public ICommand DeleteCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand SaveCommand { get; }
     public bool IsListOpen => !IsEditorOpen;

@@ -20,6 +20,13 @@ public sealed class CatalogViewModel : DataViewModel
         RefreshCommand = new AsyncCommand(_ => RefreshAsync());
         AddCommand = new AsyncCommand(_ => EditAsync(0));
         OpenCommand = new AsyncCommand(row => row is MinibusRow minibus ? EditAsync(minibus.Id) : Task.CompletedTask);
+        DeleteCommand = new AsyncCommand(row => row is MinibusRow minibus ? ReadAsync(async () =>
+        {
+            await fleet.DeleteMinibusAsync(minibus.Id);
+            minibuses = minibuses.Where(x => x.Id != minibus.Id).ToArray();
+            Notify(nameof(Rows));
+            Status = "Маршрутка удалена.";
+        }) : Task.CompletedTask);
     }
 
     public Task RefreshAsync() => ReadAsync(async () =>
@@ -32,6 +39,7 @@ public sealed class CatalogViewModel : DataViewModel
     public ICommand RefreshCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand OpenCommand { get; }
+    public ICommand DeleteCommand { get; }
 
     public MinibusEditorViewModel? Editor
     {

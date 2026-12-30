@@ -60,7 +60,7 @@ BEGIN
     ALTER TABLE trips DISABLE TRIGGER check_trip_assignment;
 
     INSERT INTO trips (route_id, service_date, number, driver_id, fare)
-    SELECT r.id, DATE '2016-05-10', 1, m.driver_id, m.fare
+    SELECT r.id, DATE '2016-05-10', row_number() OVER (ORDER BY m.number, r.direction), m.driver_id, m.fare
     FROM routes r JOIN minibuses m ON m.id = r.minibus_id
     WHERE m.number = '1' OR (m.number = '2' AND r.direction = 1);
 

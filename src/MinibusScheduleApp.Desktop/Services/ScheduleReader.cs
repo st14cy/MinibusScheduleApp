@@ -61,7 +61,7 @@ public sealed class ScheduleReader(IDbContextFactory<MinibusDbContext> factory) 
     public async Task<IReadOnlyList<MinibusRow>> ListMinibusesAsync(CancellationToken cancellationToken)
     {
         await using var db = await factory.CreateDbContextAsync(cancellationToken);
-        return await db.Minibuses.AsNoTracking().OrderBy(minibus => minibus.Number)
+        return await db.Minibuses.AsNoTracking().Where(x => EF.Property<DateTime?>(x, "DeletedAt") == null).OrderBy(minibus => minibus.Number)
             .Select(minibus => new MinibusRow(minibus.Id, minibus.Number, minibus.VehicleModel.Name,
                 minibus.Owner.FullName, minibus.Driver.FullName, minibus.ProductionYear, minibus.ProducedOn,
                 minibus.Fare, minibus.RouteNumber))

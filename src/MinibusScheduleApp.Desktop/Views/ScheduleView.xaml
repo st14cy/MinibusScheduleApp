@@ -33,21 +33,22 @@
                         Padding="10,3" />
             </WrapPanel>
         </GroupBox>
-        <DataGrid x:Name="ScheduleGrid" ItemsSource="{Binding Rows}" AutoGenerateColumns="False"
-                  IsReadOnly="True" CanUserAddRows="False" MouseDoubleClick="EditTrip"
-                  ToolTip="Дважды щёлкните по рейсу для редактирования">
-            <DataGrid.InputBindings>
-                <KeyBinding Key="Enter" Command="{Binding OpenTripCommand}"
-                            CommandParameter="{Binding SelectedItem, ElementName=ScheduleGrid}" />
-            </DataGrid.InputBindings>
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" />
+            <TextBlock Margin="12,0,0,0" Text="Дата и время: ДД.ММ.ГГГГ ЧЧ:ММ" />
+        </WrapPanel>
+        <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" CanUserAddRows="False"
+                  CanUserDeleteRows="False" IsEnabled="{Binding CanEdit}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Отправление" Binding="{Binding Trip.Departure, StringFormat=HH:mm}" />
-                <DataGridTextColumn Header="Маршрут" Binding="{Binding Trip.RouteNumber}" />
-                <DataGridTextColumn Header="Рейс" Binding="{Binding Trip.TripNumber}" />
-                <DataGridTextColumn Header="Тип рейса" Binding="{Binding Direction}" />
-                <DataGridTextColumn Header="Остановки" Binding="{Binding Stops}" Width="*" />
-                <DataGridTextColumn Header="Водитель" Binding="{Binding Trip.Driver}" Width="*" />
-                <DataGridTextColumn Header="Факт" Binding="{Binding Actual}" />
+                <DataGridTextColumn Header="Дата" Binding="{Binding Trip.ServiceDate, StringFormat=dd.MM.yyyy}" IsReadOnly="True" />
+                <DataGridTextColumn Header="№ маршрутки" Binding="{Binding Trip.MinibusNumber}" IsReadOnly="True" />
+                <DataGridTextColumn Header="Рейс" Binding="{Binding Trip.TripNumber}" IsReadOnly="True" />
+                <DataGridTextColumn Header="Тип рейса" Binding="{Binding Direction}" IsReadOnly="True" />
+                <DataGridTextColumn Header="№ остановки" Binding="{Binding Entry.Position}" IsReadOnly="True" />
+                <DataGridTextColumn Header="Остановка" Binding="{Binding Entry.Stop}" Width="*" IsReadOnly="True" />
+                <DataGridTextColumn Header="План прибытия" Binding="{Binding Entry.Planned, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="Факт прибытия" Binding="{Binding Entry.Actual, UpdateSourceTrigger=PropertyChanged}" />
+                <DataGridTextColumn Header="Вошло" Binding="{Binding Entry.Boarded, UpdateSourceTrigger=PropertyChanged}" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

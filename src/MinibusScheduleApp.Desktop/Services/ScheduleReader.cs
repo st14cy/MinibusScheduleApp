@@ -35,17 +35,28 @@ public sealed class ScheduleReader(IDbContextFactory<MinibusDbContext> factory) 
     public async Task<TripDetails?> GetTripAsync(int id, CancellationToken cancellationToken)
     {
         await using var db = await factory.CreateDbContextAsync(cancellationToken);
-        return await db.Trips.AsNoTracking().Where(trip => trip.Id == id)
-            .Select(trip => new TripDetails(
+        return await SelectDetails(db.Trips.AsNoTracking().Where(trip => trip.Id == id))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<TripDetails>> ListTripDetailsAsync(DateOnly date, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await SelectDetails(db.Trips.AsNoTracking().Where(trip => trip.ServiceDate == date)
+            .OrderBy(trip => trip.Stops.Where(stop => stop.Position == 1)
+                .Select(stop => (DateTime?)stop.PlannedArrival).FirstOrDefault()).ThenBy(trip => trip.Id))
+            .ToListAsync(cancellationToken);
+    }
+
+    private static IQueryable<TripDetails> SelectDetails(IQueryable<MinibusScheduleApp.Desktop.Models.Trip> trips) =>
+        trips.Select(trip => new TripDetails(
                 trip.Id, trip.RouteId,
                 trip.Route.Minibus.RouteNumber, trip.Number, trip.Route.Direction,
                 trip.ServiceDate, trip.Route.Minibus.Number, trip.Driver.FullName, trip.Fare,
                 trip.Stops.OrderBy(stop => stop.Position)
                     .Select(stop => new TripStopRow(stop.Position, stop.Stop.Name, stop.PlannedArrival,
                         stop.ActualArrival, stop.BoardedPassengers))
-                    .ToList()))
-            .SingleOrDefaultAsync(cancellationToken);
-    }
+                    .ToList()));
 
     public async Task<IReadOnlyList<MinibusRow>> ListMinibusesAsync(CancellationToken cancellationToken)
     {

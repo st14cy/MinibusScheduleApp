@@ -35,18 +35,20 @@
                     <Button x:Name="SaveButton" Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
                     <Button Content="Отмена" Command="{Binding CloseCommand}" />
                 </WrapPanel>
-                <StackPanel Width="330" HorizontalAlignment="Left">
-                    <Label Content="{Binding NameLabel}" Target="{Binding ElementName=EntryName}" />
-                    <TextBox x:Name="EntryName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-                    <StackPanel Visibility="{Binding HasCountry, Converter={StaticResource BooleanToVisibility}}">
+                <StackPanel Style="{StaticResource CardFieldsStyle}">
+                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <Label Content="{Binding NameLabel}" Target="{Binding ElementName=EntryName}" />
+                        <TextBox x:Name="EntryName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasCountry, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Страна" Target="{Binding ElementName=Country}" />
                         <TextBox x:Name="Country" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                    <StackPanel Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Дата получения прав" Target="{Binding ElementName=LicenseDate}" />
                         <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" />
                     </StackPanel>
-                    <StackPanel Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />
                         <ComboBox x:Name="Manufacturer" ItemsSource="{Binding Manufacturers}" DisplayMemberPath="Name"
                                   SelectedValuePath="Id" SelectedValue="{Binding ManufacturerId}" />

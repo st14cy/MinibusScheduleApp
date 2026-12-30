@@ -24,7 +24,7 @@ public sealed class ScheduleViewModel : DataViewModel
         selectedDirection = Directions[0];
         RefreshCommand = new AsyncCommand(_ => RefreshAsync());
         ResetCommand = new AsyncCommand(_ => ResetAsync());
-        SaveCommand = new AsyncCommand(_ => SaveAsync());
+        EditTripCommand = new AsyncCommand(row => row is ScheduleItem item ? ShowEditorAsync(item.Trip) : Task.CompletedTask);
         AddTripCommand = new AsyncCommand(_ => ShowEditorAsync());
         DeleteCommand = new AsyncCommand(row => row is ScheduleItem item ? ReadAsync(async () =>
         {
@@ -38,7 +38,7 @@ public sealed class ScheduleViewModel : DataViewModel
 
     public ICommand RefreshCommand { get; }
     public ICommand ResetCommand { get; }
-    public ICommand SaveCommand { get; }
+    public ICommand EditTripCommand { get; }
     public ICommand AddTripCommand { get; }
     public ICommand DeleteCommand { get; }
     public IReadOnlyList<DirectionOption> Directions { get; } =
@@ -137,39 +137,9 @@ public sealed class ScheduleViewModel : DataViewModel
         });
     }
 
-    private async Task SaveAsync()
+    private async Task ShowEditorAsync(TripDetails? trip = null)
     {
-        var saved = false;
-        await ReadAsync(async () =>
-        {
-            var plans = stops.GroupBy(row => row.Trip.Id)
-                .Where(group => group.Any(row => row.Changed))
-                .Select(group =>
-                {
-                    var trip = group.First().Trip;
-                    return new TripPlan(trip.Id, trip.RouteId, trip.ServiceDate, trip.TripNumber,
-                        group.Select(row => row.ReadTimes()).ToArray());
-                }).ToArray();
-            if (plans.Length == 0)
-            {
-                Status = "Нет изменений для сохранения.";
-                return;
-            }
-            foreach (var plan in plans)
-                await tripService.SaveAsync(plan);
-            saved = true;
-        });
-        if (saved)
-        {
-            await RefreshAsync();
-            if (Status.Length == 0)
-                Status = "Изменения сохранены.";
-        }
-    }
-
-    private async Task ShowEditorAsync()
-    {
-        var next = new TripEditorViewModel(tripService, ServiceDate ?? DateTime.Today);
+        var next = new TripEditorViewModel(tripService, ServiceDate ?? DateTime.Today, trip);
         next.Cancelled += () =>
         {
             Editor = null;

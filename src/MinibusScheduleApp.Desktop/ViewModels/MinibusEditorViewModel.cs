@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
@@ -14,6 +15,7 @@ public sealed class MinibusEditorViewModel : DataViewModel
     private string routeNumber = "";
     private int? manufacturerId;
     private int? modelId;
+    private string newStopName = "";
     private IReadOnlyList<ReferenceRow> allModels = [];
 
     public MinibusEditorViewModel(IFleetService fleet, int id)
@@ -30,6 +32,16 @@ public sealed class MinibusEditorViewModel : DataViewModel
             ShowsDirections = false;
             return Task.CompletedTask;
         });
+        AddStopCommand = new AsyncCommand(_ => ReadAsync(async () =>
+        {
+            await fleet.SaveReferenceAsync(ReferenceKind.Stop, new ReferenceRow(0, NewStopName));
+            var knownIds = Stops.Select(stop => stop.Id).ToHashSet();
+            foreach (var stop in await fleet.ListAsync(ReferenceKind.Stop))
+                if (knownIds.Add(stop.Id))
+                    Stops.Add(stop);
+            NewStopName = "";
+            Status = "Остановка добавлена. Выберите её в нужной строке маршрута.";
+        }));
         BackToListCommand = new AsyncCommand(_ =>
         {
             Cancelled?.Invoke();
@@ -56,6 +68,7 @@ public sealed class MinibusEditorViewModel : DataViewModel
     public event Action? Cancelled;
     public ICommand SaveCommand { get; }
     public ICommand OpenDirectionsCommand { get; }
+    public ICommand AddStopCommand { get; }
     public ICommand BackToCardCommand { get; }
     public ICommand BackToListCommand { get; }
     public string Title => id == 0 ? "Новая маршрутка" : "Карточка маршрутки";
@@ -75,7 +88,12 @@ public sealed class MinibusEditorViewModel : DataViewModel
     public IReadOnlyList<ReferenceRow> Models => ManufacturerId is { } manufacturer
         ? allModels.Where(model => model.ManufacturerId == manufacturer).ToArray()
         : [];
-    public IReadOnlyList<ReferenceRow> Stops { get; private set; } = [];
+    public ObservableCollection<ReferenceRow> Stops { get; } = [];
+    public string NewStopName
+    {
+        get => newStopName;
+        set => Set(ref newStopName, value);
+    }
     public IReadOnlyList<DirectionStop> Directions { get; private set; } = [];
     public string Number { get; set; } = "";
     public string RouteNumber
@@ -115,12 +133,13 @@ public sealed class MinibusEditorViewModel : DataViewModel
         Drivers = await fleet.ListAsync(ReferenceKind.Driver);
         Manufacturers = await fleet.ListAsync(ReferenceKind.Manufacturer);
         allModels = await fleet.ListAsync(ReferenceKind.Model);
-        Stops = await fleet.ListAsync(ReferenceKind.Stop);
+        Stops.Clear();
+        foreach (var stop in await fleet.ListAsync(ReferenceKind.Stop))
+            Stops.Add(stop);
         Notify(nameof(Owners));
         Notify(nameof(Drivers));
         Notify(nameof(Manufacturers));
         Notify(nameof(Models));
-        Notify(nameof(Stops));
 
         MinibusCard? card = id == 0 ? null : await fleet.GetMinibusAsync(id);
         if (card is not null)

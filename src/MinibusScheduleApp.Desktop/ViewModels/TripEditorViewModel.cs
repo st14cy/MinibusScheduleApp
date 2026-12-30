@@ -9,16 +9,22 @@ namespace MinibusScheduleApp.Desktop.ViewModels;
 public sealed class TripEditorViewModel : DataViewModel
 {
     private readonly ITripService trips;
+    private readonly IReadOnlyList<ScheduleItem> existingStops;
     private RouteChoice? selectedRoute;
     private int? driverId;
     private DirectionOption? selectedType;
     private IReadOnlyList<EditableTripStop> stops = [];
 
-    public TripEditorViewModel(ITripService trips, DateTime date)
+    public TripEditorViewModel(ITripService trips, DateTime date, TripDetails? trip = null)
     {
         this.trips = trips;
-        ServiceDate = date;
-        Number = "1";
+        IsNew = trip is null;
+        ServiceDate = trip?.ServiceDate.ToDateTime(TimeOnly.MinValue) ?? date;
+        Number = trip?.TripNumber.ToString() ?? "1";
+        existingStops = trip?.Stops.Select(stop => new ScheduleItem(trip, stop)).ToArray() ?? [];
+        Rows = existingStops.Select(item => item.Entry).ToArray();
+        ExistingAssignment = trip is null ? null
+            : $"Маршрут {trip.RouteNumber} · {trip.Driver} · {trip.Fare.ToString("C", EditorFormat.Culture)}";
         CloseCommand = new AsyncCommand(_ => Cancelled?.Invoke() ?? Task.CompletedTask);
         LoadStopsCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
@@ -28,6 +34,15 @@ public sealed class TripEditorViewModel : DataViewModel
         }));
         SaveCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
+            if (trip is not null)
+            {
+                await trips.SaveAsync(new TripPlan(trip.Id, trip.RouteId, trip.ServiceDate, trip.TripNumber,
+                    existingStops.Select(item => item.ReadTimes()).ToArray()));
+                if (Saved is { } returnToSchedule)
+                    await returnToSchedule();
+                return;
+            }
+
             if (ServiceDate is not { } serviceDate)
                 throw new ArgumentException("Укажите дату рейса.");
             if (!int.TryParse(Number, out var number))
@@ -39,6 +54,11 @@ public sealed class TripEditorViewModel : DataViewModel
                 await navigate();
         }));
     }
+
+    public bool IsNew { get; }
+    public bool IsExisting => !IsNew;
+    public string Title => IsNew ? "Новый рейс" : $"Рейс № {Number}";
+    public string? ExistingAssignment { get; }
 
     public event Func<Task>? Saved;
     public event Func<Task>? Cancelled;
@@ -102,7 +122,7 @@ public sealed class TripEditorViewModel : DataViewModel
         }
     }
 
-    public Task LoadAsync() => ReadAsync(async () =>
+    public Task LoadAsync() => IsExisting ? Task.CompletedTask : ReadAsync(async () =>
     {
         Routes = await trips.ListRoutesAsync();
         Drivers = await trips.ListDriversAsync();

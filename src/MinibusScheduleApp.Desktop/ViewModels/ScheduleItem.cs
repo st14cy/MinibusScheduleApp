@@ -16,10 +16,6 @@ public sealed class ScheduleItem(TripDetails trip, TripStopRow stop)
 
     public bool IsLate => stop.ActualArrival > stop.PlannedArrival;
 
-    public bool Changed => Entry.Planned != EditorFormat.DateTimeText(stop.PlannedArrival)
-        || Entry.Actual != EditorFormat.DateTimeText(stop.ActualArrival)
-        || Entry.Boarded != (stop.BoardedPassengers?.ToString() ?? "");
-
     public StopTimes ReadTimes()
     {
         var times = Entry.Parse();

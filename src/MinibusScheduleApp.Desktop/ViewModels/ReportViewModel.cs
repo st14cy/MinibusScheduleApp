@@ -10,6 +10,7 @@ public sealed class ReportViewModel : DataViewModel
     private readonly IReportService reports;
     private int selectedReport;
     private DataView? result;
+    private string search = "";
 
     public ReportViewModel(IReportService reports)
     {
@@ -26,6 +27,7 @@ public sealed class ReportViewModel : DataViewModel
                 return;
             Set(ref selectedReport, value);
             Result = null;
+            Search = "";
             Status = "";
             Notify(nameof(ShowsPeriod));
             Notify(nameof(ShowsRoute));
@@ -56,10 +58,40 @@ public sealed class ReportViewModel : DataViewModel
     public DateTime? To { get; set; } = DateTime.Today;
     public string RouteNumber { get; set; } = "";
     public ICommand GenerateCommand { get; }
+    public string Search
+    {
+        get => search;
+        set
+        {
+            Set(ref search, value);
+            ApplySearch();
+        }
+    }
+
     public DataView? Result
     {
         get => result;
-        private set => Set(ref result, value);
+        private set
+        {
+            Set(ref result, value);
+            ApplySearch();
+        }
+    }
+
+    private void ApplySearch()
+    {
+        if (Result is not { Table: { } table } view)
+            return;
+
+        var term = Search.Trim();
+        var pattern = string.Concat(term.Select(character => character switch
+        {
+            '\'' => "''",
+            '[' or ']' or '%' or '*' => $"[{character}]",
+            _ => character.ToString()
+        }));
+        view.RowFilter = term.Length == 0 ? "" : string.Join(" OR ",
+            table.Columns.Cast<DataColumn>().Select(column => $"[{column.ColumnName}] LIKE '%{pattern}%'"));
     }
 
     private Task GenerateAsync() => ReadAsync(async () =>

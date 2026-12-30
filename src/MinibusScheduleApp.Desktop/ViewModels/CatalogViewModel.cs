@@ -17,7 +17,6 @@ public sealed class CatalogViewModel : DataViewModel
     {
         this.reader = reader;
         this.fleet = fleet;
-        RefreshCommand = new AsyncCommand(_ => RefreshAsync());
         AddCommand = new AsyncCommand(_ => EditAsync(0));
         OpenCommand = new AsyncCommand(row => row is MinibusRow minibus ? EditAsync(minibus.Id) : Task.CompletedTask);
         DeleteCommand = new AsyncCommand(row => row is MinibusRow minibus ? ReadAsync(async () =>
@@ -36,7 +35,6 @@ public sealed class CatalogViewModel : DataViewModel
             Status = minibuses.Count == 0 ? "В справочнике пока нет маршруток." : "";
         });
 
-    public ICommand RefreshCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand OpenCommand { get; }
     public ICommand DeleteCommand { get; }

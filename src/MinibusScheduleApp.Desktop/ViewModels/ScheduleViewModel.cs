@@ -13,6 +13,7 @@ public sealed class ScheduleViewModel : DataViewModel
     private IReadOnlyList<ScheduleItem> stops = [];
     private DateTime? serviceDate = DateTime.Today;
     private string? routeNumber;
+    private string search = "";
     private DirectionOption? selectedDirection;
     private TripEditorViewModel? editor;
     private bool loaded;
@@ -82,10 +83,29 @@ public sealed class ScheduleViewModel : DataViewModel
         }
     }
 
+    public string Search
+    {
+        get => search;
+        set
+        {
+            Set(ref search, value);
+            Notify(nameof(Rows));
+        }
+    }
+
     public IReadOnlyList<ScheduleItem> Rows => stops
         .Where(item => string.IsNullOrEmpty(RouteNumber) || item.Trip.RouteNumber == RouteNumber)
         .Where(item => SelectedDirection?.Value is not { } direction || item.Trip.Direction == direction)
+        .Where(item => MatchesSearch(item, Search.Trim()))
         .ToArray();
+
+    private static bool MatchesSearch(ScheduleItem item, string query) =>
+        string.IsNullOrEmpty(query)
+        || item.Entry.Stop.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+        || item.Trip.MinibusNumber.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+        || item.Trip.TripNumber.ToString().Contains(query, StringComparison.Ordinal)
+        || item.Trip.RouteNumber.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+        || item.Direction.Contains(query, StringComparison.CurrentCultureIgnoreCase);
 
     public TripEditorViewModel? Editor
     {
@@ -160,6 +180,7 @@ public sealed class ScheduleViewModel : DataViewModel
     {
         ServiceDate = DateTime.Today;
         RouteNumber = null;
+        Search = "";
         SelectedDirection = Directions[0];
         return RefreshAsync();
     }

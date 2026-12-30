@@ -1,5 +1,6 @@
 <UserControl x:Class="MinibusScheduleApp.Desktop.Views.ScheduleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:views="clr-namespace:MinibusScheduleApp.Desktop.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="LoadSchedule">
     <DockPanel Margin="24">
         <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
@@ -30,6 +31,7 @@
             <Button Content="Сбросить" Style="{StaticResource ResetButtonStyle}" Command="{Binding ResetCommand}" VerticalAlignment="Bottom"
                     MinWidth="102" />
         </WrapPanel>
+        <views:TableSearch DockPanel.Dock="Top" Margin="0,0,0,16" />
         <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
             <Button DockPanel.Dock="Left" Content="Добавить" Command="{Binding AddTripCommand}" />
             <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding EditTripCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />

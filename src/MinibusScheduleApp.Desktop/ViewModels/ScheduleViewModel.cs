@@ -85,9 +85,12 @@ public sealed class ScheduleViewModel : DataViewModel
         private set => Set(ref editor, value);
     }
 
-    public Task LoadAsync() => loaded ? Task.CompletedTask : RefreshAsync();
+    public Task LoadAsync() =>
+        loaded ? Task.CompletedTask : LoadTripsAsync(fallbackToLatest: ServiceDate == DateTime.Today);
 
-    public Task RefreshAsync()
+    public Task RefreshAsync() => LoadTripsAsync(fallbackToLatest: false);
+
+    private Task LoadTripsAsync(bool fallbackToLatest)
     {
         if (ServiceDate is not { } date)
         {
@@ -97,9 +100,26 @@ public sealed class ScheduleViewModel : DataViewModel
 
         return ReadAsync(async () =>
         {
-            var result = await reader.ListTripsAsync(DateOnly.FromDateTime(date), CancellationToken.None);
+            var requestedDate = DateOnly.FromDateTime(date);
+            var result = await reader.ListTripsAsync(requestedDate, CancellationToken.None);
+            DateOnly? fallbackDate = null;
+            if (fallbackToLatest && result.Count == 0
+                && await reader.GetLatestServiceDateAsync(CancellationToken.None) is { } latest
+                && latest != requestedDate)
+            {
+                var latestTrips = await reader.ListTripsAsync(latest, CancellationToken.None);
+                if (latestTrips.Count > 0)
+                {
+                    fallbackDate = latest;
+                    result = latestTrips;
+                }
+            }
+
             if (ServiceDate != date)
                 return;
+
+            if (fallbackDate is { } selectedDate)
+                ServiceDate = selectedDate.ToDateTime(TimeOnly.MinValue);
 
             trips = result;
             loaded = true;

@@ -7,6 +7,14 @@ namespace MinibusScheduleApp.Desktop.Services;
 
 public sealed class ScheduleReader(IDbContextFactory<MinibusDbContext> factory) : IScheduleReader
 {
+    public async Task<DateOnly?> GetLatestServiceDateAsync(CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.Trips.OrderByDescending(x => x.ServiceDate)
+            .Select(x => (DateOnly?)x.ServiceDate)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<TripRow>> ListTripsAsync(DateOnly date, CancellationToken cancellationToken)
     {
         await using var db = await factory.CreateDbContextAsync(cancellationToken);

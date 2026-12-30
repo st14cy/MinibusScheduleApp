@@ -3,6 +3,7 @@ obj/
 .vs/
 *.user
 .env
+appsettings.json
 *.db
 *.db-journal
 *.db-shm

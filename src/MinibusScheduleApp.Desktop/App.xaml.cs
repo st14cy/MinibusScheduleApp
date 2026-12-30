@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,17 +20,17 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MinibusScheduleApp", "postgresql");
+        var settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
         string connectionString;
         try
         {
-            connectionString = new LocalPostgres(folder).Initialize();
+            connectionString = ReadConnectionString(settingsPath);
+            DatabaseInitializer.Initialize(connectionString);
         }
         catch (Exception exception)
         {
             var message = exception is InvalidOperationException ? exception.Message : DatabaseError.Message(exception);
-            MessageBox.Show($"{message}\n\nКаталог базы: {folder}", "Локальная база данных",
+            MessageBox.Show($"{message}\n\nФайл настроек: {settingsPath}", "Подключение к PostgreSQL",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -51,6 +52,31 @@ public partial class App : System.Windows.Application
         MainWindow = services.GetRequiredService<MainWindow>();
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         MainWindow.Show();
+    }
+
+    private static string ReadConnectionString(string settingsPath)
+    {
+        if (!File.Exists(settingsPath))
+            throw new InvalidOperationException("Файл appsettings.json не найден рядом с приложением.");
+
+        try
+        {
+            using var settings = JsonDocument.Parse(File.ReadAllText(settingsPath));
+            if (settings.RootElement.ValueKind == JsonValueKind.Object
+                && settings.RootElement.TryGetProperty("ConnectionStrings", out var strings)
+                && strings.ValueKind == JsonValueKind.Object
+                && strings.TryGetProperty("MinibusSchedule", out var value)
+                && value.ValueKind == JsonValueKind.String
+                && value.GetString() is { } connectionString
+                && !string.IsNullOrWhiteSpace(connectionString))
+                return connectionString;
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidOperationException("Проверьте синтаксис файла appsettings.json.", exception);
+        }
+
+        throw new InvalidOperationException("Заполните ConnectionStrings.MinibusSchedule в appsettings.json.");
     }
 
     protected override void OnExit(ExitEventArgs e)

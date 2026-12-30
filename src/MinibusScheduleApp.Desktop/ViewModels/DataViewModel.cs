@@ -48,7 +48,7 @@ public abstract class DataViewModel : INotifyPropertyChanged
         }
         catch (Exception exception)
         {
-            Trace.TraceError("Ошибка операции с локальной PostgreSQL ({0}).", exception.GetType().Name);
+            Trace.TraceError("Ошибка операции с PostgreSQL ({0}).", exception.GetType().Name);
             Status = DatabaseError.Message(exception);
         }
         finally

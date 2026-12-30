@@ -21,7 +21,8 @@ internal static class DatabaseError
             _ when error?.SqlState == PostgresErrorCodes.InvalidCatalogName => "База данных с таким именем не найдена.",
             _ when error?.SqlState == PostgresErrorCodes.UndefinedTable => MissingSchema,
             _ when error?.SqlState == PostgresErrorCodes.InsufficientPrivilege => "У пользователя PostgreSQL нет прав на эту операцию.",
-            _ when exception is NpgsqlException { IsTransient: true } => "Не удалось связаться с PostgreSQL. Проверьте журнал локальной базы.",
+            _ when exception is ArgumentException => "Проверьте строку подключения PostgreSQL.",
+            _ when exception is NpgsqlException { IsTransient: true } => "Не удалось связаться с PostgreSQL. Проверьте адрес, порт и состояние сервера.",
             _ => "Операция в PostgreSQL не выполнена. Проверьте подключение и схему базы."
         };
     }

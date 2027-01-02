@@ -6,13 +6,15 @@ WPF-приложение на .NET 10 для курсовой работы, ва
 
 ## Запуск
 
+На компьютере с PostgreSQL создайте пустую базу `minibus_schedule`. Откройте для неё Query Tool в pgAdmin и выполните [minibus_schedule.sql](database/minibus_schedule.sql) от имени владельца базы. Скрипт создаёт таблицы и загружает первичные данные варианта 9. Архивные рейсы доступны за 10.05.2016.
+
 В папке `src/MinibusScheduleApp.Desktop` скопируйте [appsettings.example.json](src/MinibusScheduleApp.Desktop/appsettings.example.json) в `appsettings.json` и заполните `ConnectionStrings.MinibusSchedule` параметрами запущенного PostgreSQL. При сборке файл копируется рядом с `.exe`. Запустите приложение или выполните из папки проекта:
 
 ```powershell
 dotnet run --project src/MinibusScheduleApp.Desktop
 ```
 
-В строке подключения укажите подготовленную базу PostgreSQL с таблицами приложения. Можно использовать существующую базу или восстановить её из резервной копии. Файл `appsettings.json` с паролем хранится локально и исключён из Git.
+Можно подключить уже подготовленную базу PostgreSQL. Файл `appsettings.json` с паролем хранится локально и исключён из Git.
 
 Журнал технических ошибок находится в `%LOCALAPPDATA%\MinibusScheduleApp\logs\application.log`. Файл создаётся при первой ошибке. Проверки ввода показываются в интерфейсе.
 

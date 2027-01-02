@@ -3,31 +3,29 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="24" IsEnabled="{Binding CanEdit}">
         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+            <Button Content="Сохранить" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
             <Button Content="Отмена" Command="{Binding CloseCommand}" />
         </WrapPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,12" />
-                <StackPanel Style="{StaticResource CardFieldsStyle}"
+                <TextBlock Text="{Binding Title}" Margin="0,0,0,12" />
+                <StackPanel Width="330" HorizontalAlignment="Left"
                             Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibility}}">
-                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                    <StackPanel Margin="0,0,0,10">
                         <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDate}" />
-                        <Border Style="{StaticResource DatePickerFrameStyle}">
-                            <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" BorderThickness="0" Background="Transparent" />
-                        </Border>
+                        <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                    <StackPanel Margin="0,0,0,10">
                         <Label Content="Тип" Target="{Binding ElementName=TypePicker}" />
                         <ComboBox x:Name="TypePicker" ItemsSource="{Binding Types}" DisplayMemberPath="Label"
                                   SelectedItem="{Binding SelectedType}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                    <StackPanel Margin="0,0,0,10">
                         <Label Content="Водитель" Target="{Binding ElementName=DriverPicker}" />
                         <ComboBox x:Name="DriverPicker" ItemsSource="{Binding Drivers}" DisplayMemberPath="Name"
                                   SelectedValuePath="Id" SelectedValue="{Binding DriverId}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                    <StackPanel Margin="0,0,0,10">
                         <Label Content="№ рейса" Target="{Binding ElementName=TripNumber}" />
                         <TextBox x:Name="TripNumber" Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
@@ -38,7 +36,7 @@
                     <TextBlock Text="{Binding ServiceDate, StringFormat=dd.MM.yyyy}" />
                     <TextBlock Text="{Binding ExistingAssignment}" TextWrapping="Wrap" />
                 </StackPanel>
-                <TextBlock Style="{StaticResource StatusMessageStyle}" />
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
                 <DataGrid ItemsSource="{Binding Rows}" Margin="0,12,0,0" AutoGenerateColumns="False"
                           CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False">
                     <DataGrid.Columns>

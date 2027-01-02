@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:MinibusScheduleApp.Desktop.ViewModels"
         xmlns:views="clr-namespace:MinibusScheduleApp.Desktop.Views"
         Title="Расписание маршруток" Width="1384" Height="800" MinWidth="780" MinHeight="480"
-        Style="{StaticResource WindowStyle}" WindowStartupLocation="CenterScreen" Language="ru-RU">
+        WindowStartupLocation="CenterScreen" Language="ru-RU">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:ScheduleViewModel}"><views:ScheduleView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TripEditorViewModel}"><views:TripEditorView /></DataTemplate>
@@ -13,22 +13,22 @@
         <DataTemplate DataType="{x:Type vm:ReferenceEditorViewModel}"><views:ReferenceView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ReportViewModel}"><views:ReportView /></DataTemplate>
     </Window.Resources>
-    <Grid Background="{StaticResource WindowBrush}">
+    <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="208" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <ListBox x:Name="Navigation" SelectedValuePath="Tag" SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
-                 Style="{StaticResource NavigationStyle}" AutomationProperties.Name="Навигация">
-            <ListBoxItem Content="Расписание" Tag="{x:Static vm:NavigationPage.Schedule}" FontWeight="SemiBold" />
-            <ListBoxItem Content="Справочники" Style="{StaticResource NavigationSectionStyle}" />
+                 AutomationProperties.Name="Навигация">
+            <ListBoxItem Content="Расписание" Tag="{x:Static vm:NavigationPage.Schedule}" />
+            <ListBoxItem Content="Справочники" IsEnabled="False" />
             <ListBoxItem Content="Маршрутки" Tag="{x:Static vm:NavigationPage.Minibuses}" />
             <ListBoxItem Content="Владельцы" Tag="{x:Static vm:NavigationPage.Owners}" />
             <ListBoxItem Content="Водители" Tag="{x:Static vm:NavigationPage.Drivers}" />
             <ListBoxItem Content="Производители" Tag="{x:Static vm:NavigationPage.Manufacturers}" />
             <ListBoxItem Content="Марки" Tag="{x:Static vm:NavigationPage.Models}" />
             <ListBoxItem Content="Остановки" Tag="{x:Static vm:NavigationPage.Stops}" />
-            <ListBoxItem Content="Отчёты" Style="{StaticResource NavigationSectionStyle}" />
+            <ListBoxItem Content="Отчёты" IsEnabled="False" />
             <ListBoxItem Content="Замена транспорта" Tag="{x:Static vm:NavigationPage.Replacement}" />
             <ListBoxItem Content="Длительность маршрутов" Tag="{x:Static vm:NavigationPage.Duration}" />
             <ListBoxItem Content="Средняя выручка" Tag="{x:Static vm:NavigationPage.Revenue}" />

@@ -5,49 +5,47 @@
         <Grid IsEnabled="{Binding CanEdit}">
             <DockPanel Visibility="{Binding ShowsCard, Converter={StaticResource BooleanToVisibility}}">
                 <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0">
-                    <Button Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                    <Button Content="Сохранить" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
                     <Button Content="Отмена" Command="{Binding BackToListCommand}" />
                 </WrapPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Style="{StaticResource CardFieldsStyle}">
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,12" />
-                        <TextBlock Style="{StaticResource StatusMessageStyle}" />
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                    <StackPanel Width="330" HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding Title}" Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Номер маршрутки" Target="{Binding ElementName=Number}" />
                             <TextBox x:Name="Number" Text="{Binding Number, UpdateSourceTrigger=PropertyChanged}" MaxLength="24" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Владелец" Target="{Binding ElementName=OwnerPicker}" />
                             <ComboBox x:Name="OwnerPicker" ItemsSource="{Binding Owners}" DisplayMemberPath="Name"
                                       SelectedValuePath="Id" SelectedValue="{Binding OwnerId}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Водитель" Target="{Binding ElementName=Driver}" />
                             <ComboBox x:Name="Driver" ItemsSource="{Binding Drivers}" DisplayMemberPath="Name"
                                       SelectedValuePath="Id" SelectedValue="{Binding DriverId}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />
                             <ComboBox x:Name="Manufacturer" ItemsSource="{Binding Manufacturers}" DisplayMemberPath="Name"
                                       SelectedValuePath="Id" SelectedValue="{Binding ManufacturerId}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Марка" Target="{Binding ElementName=Model}" />
                             <ComboBox x:Name="Model" ItemsSource="{Binding Models}" DisplayMemberPath="Name"
                                       IsEnabled="{Binding HasManufacturer}"
                                       SelectedValuePath="Id" SelectedValue="{Binding ModelId}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Год выпуска" Target="{Binding ElementName=Year}" />
                             <TextBox x:Name="Year" Text="{Binding ProductionYear, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Дата выпуска" Target="{Binding ElementName=ProductionDate}" />
-                            <Border Style="{StaticResource DatePickerFrameStyle}">
-                                <DatePicker x:Name="ProductionDate" SelectedDate="{Binding ProductionDate}" BorderThickness="0" Background="Transparent" />
-                            </Border>
+                            <DatePicker x:Name="ProductionDate" SelectedDate="{Binding ProductionDate}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource CardFieldStyle}">
+                        <StackPanel Margin="0,0,0,10">
                             <Label Content="Тариф, ₽" Target="{Binding ElementName=Fare}" />
                             <TextBox x:Name="Fare" Text="{Binding Fare, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
@@ -57,8 +55,8 @@
                 </ScrollViewer>
             </DockPanel>
             <DockPanel Visibility="{Binding ShowsDirections, Converter={StaticResource BooleanToVisibility}}">
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" Style="{StaticResource CardFieldsStyle}">
-                    <TextBlock Text="Настройка маршрута" Style="{StaticResource HeadingStyle}" Margin="0,4,0,0" />
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" Width="330" HorizontalAlignment="Left">
+                    <TextBlock Text="Настройка маршрута" Margin="0,4,0,0" />
                     <Label Content="Номер маршрута для обоих направлений" Target="{Binding ElementName=RouteNumber}" />
                     <TextBox x:Name="RouteNumber" Text="{Binding RouteNumber, UpdateSourceTrigger=PropertyChanged}"
                              MaxLength="24" />
@@ -69,7 +67,7 @@
                 </StackPanel>
                 <Button DockPanel.Dock="Bottom" Content="К карточке" Command="{Binding BackToCardCommand}"
                         HorizontalAlignment="Left" Margin="0,8,0,0" />
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

@@ -5,9 +5,6 @@
         <TextBox x:Name="Query" Width="210" PreviewKeyDown="SubmitOnEnter"
                  AutomationProperties.Name="Поиск по таблице"
                  Text="{Binding Search, UpdateSourceTrigger=Explicit}" />
-        <Button Style="{StaticResource SearchButtonStyle}" ToolTip="Найти" Click="Submit"
-                AutomationProperties.Name="Найти" Margin="8,0,0,0">
-            <Image Source="/MinibusScheduleApp.Desktop;component/Styles/Search.png" Width="16" Height="16" />
-        </Button>
+        <Button Content="Найти" Click="Submit" Margin="8,0,0,0" />
     </StackPanel>
 </UserControl>

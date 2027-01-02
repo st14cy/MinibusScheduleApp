@@ -4,17 +4,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="LoadSchedule">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <TextBlock Text="Расписание" Style="{StaticResource HeadingStyle}" />
+            <TextBlock Text="Расписание" />
         </DockPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel Margin="0,0,12,0">
                 <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDatePicker}" />
-                <Border Style="{StaticResource DatePickerFrameStyle}" Width="150">
-                    <DatePicker x:Name="ServiceDatePicker"
-                                SelectedDate="{Binding ServiceDate}"
-                                BorderThickness="0"
-                                Background="Transparent" />
-                </Border>
+                <DatePicker x:Name="ServiceDatePicker" SelectedDate="{Binding ServiceDate}" Width="150" />
             </StackPanel>
             <StackPanel Margin="0,0,12,0">
                 <Label Content="Маршрут" Target="{Binding ElementName=RouteFilter}" />
@@ -30,16 +25,16 @@
             </StackPanel>
             <Button Content="Показать" Command="{Binding RefreshCommand}" VerticalAlignment="Bottom"
                     MinWidth="102" Margin="0,0,12,0" />
-            <Button Content="Сбросить" Style="{StaticResource ResetButtonStyle}" Command="{Binding ResetCommand}" VerticalAlignment="Bottom"
+            <Button Content="Сбросить" Command="{Binding ResetCommand}" VerticalAlignment="Bottom"
                     MinWidth="102" />
         </WrapPanel>
         <views:TableSearch DockPanel.Dock="Top" Margin="0,0,0,16" />
         <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
             <Button DockPanel.Dock="Left" Content="Добавить" Command="{Binding AddTripCommand}" />
             <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding EditTripCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />
-            <Button DockPanel.Dock="Right" Content="Удалить рейс" Style="{StaticResource DeleteButtonStyle}" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
+            <Button DockPanel.Dock="Right" Content="Удалить рейс" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
         </DockPanel>
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
         <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
                   CanUserDeleteRows="False" IsEnabled="{Binding CanEdit}">
             <DataGrid.Columns>
@@ -50,7 +45,7 @@
                 <DataGridTextColumn Header="№ остановки" Width="109" Binding="{Binding Entry.Position}" IsReadOnly="True" />
                 <DataGridTextColumn Header="Остановка" Binding="{Binding Entry.Stop}" Width="*" MinWidth="100" IsReadOnly="True" />
                 <DataGridTextColumn Header="План прибытия" Width="142" Binding="{Binding Entry.Planned}" />
-                <DataGridTextColumn Header="Факт прибытия" Width="142" CellStyle="{StaticResource ActualArrivalCellStyle}" Binding="{Binding Entry.Actual}" />
+                <DataGridTextColumn Header="Факт прибытия" Width="142" Binding="{Binding Entry.Actual}" />
                 <DataGridTextColumn Header="Вошло" Width="80" Binding="{Binding Entry.Boarded}" />
             </DataGrid.Columns>
         </DataGrid>

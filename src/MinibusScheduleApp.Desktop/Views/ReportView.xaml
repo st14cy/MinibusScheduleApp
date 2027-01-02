@@ -4,17 +4,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="{Binding Heading}" Style="{StaticResource HeadingStyle}" />
+            <TextBlock Text="{Binding Heading}" />
             <WrapPanel Margin="0,8,0,8">
                 <WrapPanel Visibility="{Binding ShowsPeriod, Converter={StaticResource BooleanToVisibility}}">
                     <Label Content="С" Target="{Binding ElementName=ReportFrom}" />
-                    <Border Style="{StaticResource DatePickerFrameStyle}" Width="125" Margin="0,0,8,0">
-                        <DatePicker x:Name="ReportFrom" SelectedDate="{Binding From}" BorderThickness="0" Background="Transparent" />
-                    </Border>
+                    <DatePicker x:Name="ReportFrom" SelectedDate="{Binding From}" Width="125" Margin="0,0,8,0" />
                     <Label Content="По" Target="{Binding ElementName=ReportTo}" />
-                    <Border Style="{StaticResource DatePickerFrameStyle}" Width="125" Margin="0,0,10,0">
-                        <DatePicker x:Name="ReportTo" SelectedDate="{Binding To}" BorderThickness="0" Background="Transparent" />
-                    </Border>
+                    <DatePicker x:Name="ReportTo" SelectedDate="{Binding To}" Width="125" Margin="0,0,10,0" />
                 </WrapPanel>
                 <WrapPanel Visibility="{Binding ShowsRoute, Converter={StaticResource BooleanToVisibility}}">
                     <Label Content="Маршрут" Target="{Binding ElementName=ReportRoute}" />
@@ -26,7 +22,7 @@
             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
             <views:TableSearch Margin="0,12,0,0" />
         </StackPanel>
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
         <DataGrid ItemsSource="{Binding Result}" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" />
     </DockPanel>
 </UserControl>

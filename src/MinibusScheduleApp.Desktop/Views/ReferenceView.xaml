@@ -6,14 +6,14 @@
     <DockPanel Margin="24">
         <Grid IsEnabled="{Binding CanEdit}">
             <DockPanel Visibility="{Binding IsListOpen, Converter={StaticResource BooleanToVisibility}}">
-                <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Margin="0,0,0,8" />
                 <views:TableSearch DockPanel.Dock="Top" Margin="0,0,0,16" />
                 <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,8,0,0">
                     <Button DockPanel.Dock="Left" Content="Добавить" Command="{Binding NewCommand}" />
                     <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />
-                    <Button DockPanel.Dock="Right" Content="Удалить" Style="{StaticResource DeleteButtonStyle}" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
+                    <Button DockPanel.Dock="Right" Content="Удалить" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
                 <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="*" />
@@ -25,28 +25,26 @@
                 </DataGrid>
             </DockPanel>
             <DockPanel Visibility="{Binding IsEditorOpen, Converter={StaticResource BooleanToVisibility}}">
-                <TextBlock DockPanel.Dock="Top" Text="{Binding CardTitle}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,8" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CardTitle}" Margin="0,0,0,8" />
                 <WrapPanel DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,8,0,0">
-                    <Button x:Name="SaveButton" Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                    <Button x:Name="SaveButton" Content="Сохранить" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
                     <Button Content="Отмена" Command="{Binding CloseCommand}" />
                 </WrapPanel>
-                <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
-                <StackPanel Style="{StaticResource CardFieldsStyle}">
-                    <StackPanel Style="{StaticResource CardFieldStyle}">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,6,0,10" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}" />
+                <StackPanel Width="330" HorizontalAlignment="Left">
+                    <StackPanel Margin="0,0,0,10">
                         <Label Content="{Binding NameLabel}" Target="{Binding ElementName=EntryName}" />
                         <TextBox x:Name="EntryName" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasCountry, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Margin="0,0,0,10" Visibility="{Binding HasCountry, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Страна" Target="{Binding ElementName=Country}" />
                         <TextBox x:Name="Country" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Margin="0,0,0,10" Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Дата получения прав" Target="{Binding ElementName=LicenseDate}" />
-                        <Border Style="{StaticResource DatePickerFrameStyle}">
-                            <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" BorderThickness="0" Background="Transparent" />
-                        </Border>
+                        <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" />
                     </StackPanel>
-                    <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel Margin="0,0,0,10" Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />
                         <ComboBox x:Name="Manufacturer" ItemsSource="{Binding Manufacturers}" DisplayMemberPath="Name"
                                   SelectedValuePath="Id" SelectedValue="{Binding ManufacturerId}" />

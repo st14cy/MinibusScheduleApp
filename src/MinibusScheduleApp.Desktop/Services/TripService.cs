@@ -92,6 +92,6 @@ public sealed class TripService(IDbContextFactory<MinibusDbContext> factory) : I
     public async Task DeleteAsync(int id)
     {
         await using var db = await factory.CreateDbContextAsync();
-        await db.Database.ExecuteSqlAsync($"UPDATE trips SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL");
+        await db.Database.ExecuteSqlAsync($"UPDATE dbo.trips SET deleted_at = SYSUTCDATETIME() WHERE id = {id} AND deleted_at IS NULL");
     }
 }

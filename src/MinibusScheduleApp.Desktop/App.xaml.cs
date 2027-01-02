@@ -34,7 +34,7 @@ public partial class App : System.Windows.Application
         {
             logger.LogError("Запуск приложения", exception);
             var message = exception is InvalidOperationException ? exception.Message : DatabaseError.Message(exception);
-            MessageBox.Show($"{message}\n\nФайл настроек: {settingsPath}", "Подключение к PostgreSQL",
+            MessageBox.Show($"{message}\n\nФайл настроек: {settingsPath}", "Подключение к SQL Server",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -42,7 +42,7 @@ public partial class App : System.Windows.Application
 
         services = new ServiceCollection()
             .AddSingleton(logger)
-            .AddDbContextFactory<MinibusDbContext>(options => options.UseNpgsql(connectionString))
+            .AddDbContextFactory<MinibusDbContext>(options => options.UseSqlServer(connectionString))
             .AddSingleton<IScheduleReader, ScheduleReader>()
             .AddSingleton<IFleetService, FleetService>()
             .AddSingleton<ITripService, TripService>()

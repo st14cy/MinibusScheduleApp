@@ -15,16 +15,16 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
             WITH candidates AS (
                 SELECT m.number AS "Number", o.full_name AS "Owner", vm.name AS "Model",
                        m.production_year AS "ProductionYear", m.produced_on AS "ProductionDate",
-                       (m.produced_on + interval '10 years')::date + 1 AS "ReplacementDate"
-                FROM minibuses m
-                JOIN owners o ON o.id = m.owner_id
-                JOIN vehicle_models vm ON vm.id = m.vehicle_model_id
+                       DATEADD(day, 1, DATEADD(year, 10, m.produced_on)) AS "ReplacementDate"
+                FROM dbo.minibuses m
+                JOIN dbo.owners o ON o.id = m.owner_id
+                JOIN dbo.vehicle_models vm ON vm.id = m.vehicle_model_id
                 WHERE m.deleted_at IS NULL
             )
             SELECT * FROM candidates
-            WHERE extract(year FROM "ReplacementDate") = {year}
+            WHERE YEAR("ReplacementDate") = {year}
                OR ("ProductionDate" IS NULL AND "ProductionYear" BETWEEN {year - 11} AND {year - 10})
-            ORDER BY "ReplacementDate" NULLS LAST, "Number"
+            ORDER BY CASE WHEN "ReplacementDate" IS NULL THEN 1 ELSE 0 END, "ReplacementDate", "Number"
             """).ToListAsync();
     }
 
@@ -34,16 +34,16 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
         return await db.Database.SqlQuery<DurationRow>($"""
             WITH per_trip AS (
                 SELECT t.route_id,
-                       extract(epoch FROM (
-                           max(s.planned_arrival) FILTER (WHERE s.position = 10)
-                           - min(s.planned_arrival) FILTER (WHERE s.position = 1)
-                       )) / 60 AS minutes
-                FROM trips t JOIN trip_stops s ON s.trip_id = t.id
+                       CAST(DATEDIFF_BIG(millisecond,
+                           MAX(CASE WHEN s.position = 1 THEN s.planned_arrival END),
+                           MAX(CASE WHEN s.position = 10 THEN s.planned_arrival END)
+                       ) / 60000.0 AS decimal(20,6)) AS minutes
+                FROM dbo.trips t JOIN dbo.trip_stops s ON s.trip_id = t.id
                 WHERE t.deleted_at IS NULL
-                GROUP BY t.id
+                GROUP BY t.id, t.route_id
                 HAVING count(*) = 10
             ), per_direction AS (
-                SELECT route_id, avg(minutes) AS minutes, count(*) AS trips
+                SELECT route_id, avg(minutes) AS minutes, COUNT_BIG(*) AS trips
                 FROM per_trip GROUP BY route_id
             ), ranked AS (
                 SELECT *, min(minutes) OVER () AS shortest, max(minutes) OVER () AS longest
@@ -51,8 +51,9 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
             )
             SELECT m.route_number AS "RouteNumber", r.direction AS "Direction",
                    round(a.minutes, 2) AS "Minutes", a.trips AS "TripCount",
-                   a.minutes = a.shortest AS "IsShortest", a.minutes = a.longest AS "IsLongest"
-            FROM ranked a JOIN routes r ON r.id = a.route_id JOIN minibuses m ON m.id = r.minibus_id
+                   CAST(CASE WHEN a.minutes = a.shortest THEN 1 ELSE 0 END AS bit) AS "IsShortest",
+                   CAST(CASE WHEN a.minutes = a.longest THEN 1 ELSE 0 END AS bit) AS "IsLongest"
+            FROM ranked a JOIN dbo.routes r ON r.id = a.route_id JOIN dbo.minibuses m ON m.id = r.minibus_id
             WHERE a.minutes = a.shortest OR a.minutes = a.longest
             ORDER BY a.minutes, m.route_number, r.direction
             """).ToListAsync();
@@ -68,21 +69,21 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
         return await db.Database.SqlQuery<RevenueRow>($"""
             WITH per_trip AS (
                 SELECT t.id, r.minibus_id, r.direction, t.service_date,
-                       count(s.boarded_passengers) = 10 AS complete,
-                       coalesce(sum(s.boarded_passengers) * t.fare, 0) AS revenue
-                FROM trips t JOIN routes r ON r.id = t.route_id
-                LEFT JOIN trip_stops s ON s.trip_id = t.id
+                       CASE WHEN COUNT(s.boarded_passengers) = 10 THEN 1 ELSE 0 END AS complete,
+                       coalesce(SUM(CAST(s.boarded_passengers AS bigint)) * t.fare, 0) AS revenue
+                FROM dbo.trips t JOIN dbo.routes r ON r.id = t.route_id
+                LEFT JOIN dbo.trip_stops s ON s.trip_id = t.id
                 WHERE t.deleted_at IS NULL AND t.service_date BETWEEN {from} AND {to}
-                GROUP BY t.id, r.minibus_id, r.direction
+                GROUP BY t.id, r.minibus_id, r.direction, t.service_date, t.fare
             ), per_day AS (
-                SELECT minibus_id, service_date, bool_and(complete) AS complete,
-                       coalesce(sum(revenue) FILTER (WHERE direction = 1), 0) AS forward,
-                       coalesce(sum(revenue) FILTER (WHERE direction = 2), 0) AS reverse
+                SELECT minibus_id, service_date, MIN(complete) AS complete,
+                       SUM(CASE WHEN direction = 1 THEN revenue ELSE 0 END) AS forward,
+                       SUM(CASE WHEN direction = 2 THEN revenue ELSE 0 END) AS reverse
                 FROM per_trip GROUP BY minibus_id, service_date
             ), totals AS (
-                SELECT minibus_id, count(*) FILTER (WHERE NOT complete) AS incomplete,
-                       coalesce(sum(forward) FILTER (WHERE complete), 0) AS forward,
-                       coalesce(sum(reverse) FILTER (WHERE complete), 0) AS reverse
+                SELECT minibus_id, COUNT_BIG(CASE WHEN complete = 0 THEN 1 END) AS incomplete,
+                       SUM(CASE WHEN complete = 1 THEN forward ELSE 0 END) AS forward,
+                       SUM(CASE WHEN complete = 1 THEN reverse ELSE 0 END) AS reverse
                 FROM per_day GROUP BY minibus_id
             )
             SELECT m.route_number AS "RouteNumber", coalesce(t.forward, 0) AS "Forward",
@@ -91,7 +92,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
                    CASE WHEN coalesce(t.incomplete, 0) = 0
                         THEN round(coalesce(t.forward + t.reverse, 0) / {days}, 2)
                    END AS "DailyAverage"
-            FROM minibuses m LEFT JOIN totals t ON t.minibus_id = m.id
+            FROM dbo.minibuses m LEFT JOIN totals t ON t.minibus_id = m.id
             ORDER BY m.route_number
             """).ToListAsync();
     }
@@ -105,14 +106,15 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
         await using var db = await factory.CreateDbContextAsync();
         return await db.Database.SqlQuery<DelayRow>($"""
             SELECT d.id AS "DriverId", d.full_name AS "Driver",
-                   coalesce(sum(greatest(extract(epoch FROM s.actual_arrival - s.planned_arrival), 0))
-                       FILTER (WHERE s.actual_arrival IS NOT NULL), 0) AS "Seconds",
-                   count(s.actual_arrival) AS "ActualCount", count(s.position) AS "PlannedCount"
-            FROM trips t JOIN drivers d ON d.id = t.driver_id
-            JOIN routes r ON r.id = t.route_id JOIN minibuses m ON m.id = r.minibus_id
-            LEFT JOIN trip_stops s ON s.trip_id = t.id
+                   SUM(CASE WHEN s.actual_arrival > s.planned_arrival
+                            THEN DATEDIFF_BIG(millisecond, s.planned_arrival, s.actual_arrival)
+                            ELSE 0 END) / 1000.0 AS "Seconds",
+                   COUNT_BIG(s.actual_arrival) AS "ActualCount", COUNT_BIG(s.position) AS "PlannedCount"
+            FROM dbo.trips t JOIN dbo.drivers d ON d.id = t.driver_id
+            JOIN dbo.routes r ON r.id = t.route_id JOIN dbo.minibuses m ON m.id = r.minibus_id
+            LEFT JOIN dbo.trip_stops s ON s.trip_id = t.id
             WHERE m.route_number = {number} AND t.deleted_at IS NULL
-            GROUP BY d.id
+            GROUP BY d.id, d.full_name
             ORDER BY "Seconds" DESC, d.full_name, d.id
             """).ToListAsync();
     }

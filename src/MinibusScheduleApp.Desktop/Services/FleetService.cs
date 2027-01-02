@@ -63,7 +63,7 @@ public sealed class FleetService(IDbContextFactory<MinibusDbContext> factory) : 
     public async Task DeleteMinibusAsync(int id)
     {
         await using var db = await factory.CreateDbContextAsync();
-        await db.Database.ExecuteSqlAsync($"UPDATE minibuses SET deleted_at = CURRENT_TIMESTAMP WHERE id = {id} AND deleted_at IS NULL");
+        await db.Database.ExecuteSqlAsync($"UPDATE dbo.minibuses SET deleted_at = SYSUTCDATETIME() WHERE id = {id} AND deleted_at IS NULL");
     }
 
     private static IQueryable<T> Active<T>(MinibusDbContext db) where T : class =>

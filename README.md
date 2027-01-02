@@ -6,15 +6,15 @@ WPF-приложение на .NET 10 для курсовой работы, ва
 
 ## Запуск
 
-На компьютере с PostgreSQL создайте пустую базу `minibus_schedule`. Откройте для неё Query Tool в pgAdmin и выполните [minibus_schedule.sql](database/minibus_schedule.sql) от имени владельца базы. Скрипт создаёт таблицы и загружает первичные данные варианта 9. Архивные рейсы доступны за 10.05.2016.
+В SQL Server Management Studio подключитесь к SQL Server или к локальному экземпляру `(localdb)\MSSQLLocalDB`. Создайте пустую базу `minibus_schedule` и выполните [minibus_schedule.sql](database/minibus_schedule.sql). В скрипте есть схема и первичные данные варианта 9, выгруженные из SQL Server средствами SMO. Архивные рейсы доступны за 10.05.2016.
 
-В папке `src/MinibusScheduleApp.Desktop` скопируйте [appsettings.example.json](src/MinibusScheduleApp.Desktop/appsettings.example.json) в `appsettings.json` и заполните `ConnectionStrings.MinibusSchedule` параметрами запущенного PostgreSQL. При сборке файл копируется рядом с `.exe`. Запустите приложение или выполните из папки проекта:
+В папке `src/MinibusScheduleApp.Desktop` скопируйте [appsettings.example.json](src/MinibusScheduleApp.Desktop/appsettings.example.json) в `appsettings.json` и заполните `ConnectionStrings.MinibusSchedule` параметрами вашего экземпляра SQL Server. При сборке файл копируется рядом с `.exe`. Запустите приложение или выполните из папки проекта:
 
 ```powershell
 dotnet run --project src/MinibusScheduleApp.Desktop
 ```
 
-Можно подключить уже подготовленную базу PostgreSQL. Файл `appsettings.json` с паролем хранится локально и исключён из Git.
+Можно подключить уже подготовленную базу SQL Server. Файл `appsettings.json` с паролем хранится локально и исключён из Git.
 
 Журнал технических ошибок находится в `%LOCALAPPDATA%\MinibusScheduleApp\logs\application.log`. Файл создаётся при первой ошибке. Проверки ввода показываются в интерфейсе.
 
@@ -22,7 +22,7 @@ dotnet run --project src/MinibusScheduleApp.Desktop
 
 ## Работа в приложении
 
-Под списками находятся «Добавить», «Изменить» и «Удалить». Удалённые записи остаются в БД с отметкой `deleted_at`. Даты создания и редактирования PostgreSQL хранит в `created_at` и `updated_at`. Номер активного рейса уникален в пределах даты обслуживания.
+Под списками находятся «Добавить», «Изменить» и «Удалить». Удалённые записи остаются в БД с отметкой `deleted_at`. Даты создания и редактирования SQL Server хранит в `created_at` и `updated_at`. Номер активного рейса уникален в пределах даты обслуживания.
 
 Разделы выбираются в левом меню. Карточки открываются справа, а кнопки «К расписанию», «К списку маршруток» и «Отмена» возвращают к списку.
 

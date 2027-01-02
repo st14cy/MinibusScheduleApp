@@ -11,6 +11,7 @@ public sealed class MinibusDbContext(DbContextOptions<MinibusDbContext> options)
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.HasDefaultSchema("dbo");
         model.Entity<Owner>().ToTable("owners");
         model.Entity<Driver>().ToTable("drivers");
         model.Entity<Manufacturer>().ToTable("manufacturers");
@@ -23,12 +24,11 @@ public sealed class MinibusDbContext(DbContextOptions<MinibusDbContext> options)
         model.Entity<Trip>().ToTable("trips");
         model.Entity<TripStop>().ToTable("trip_stops").HasKey(x => new { x.TripId, x.Position });
 
-        model.Entity<TripStop>().Property(x => x.PlannedArrival).HasColumnType("timestamp without time zone");
-        model.Entity<TripStop>().Property(x => x.ActualArrival).HasColumnType("timestamp without time zone");
-
         foreach (var entity in model.Model.GetEntityTypes())
         {
-            model.Entity(entity.ClrType).Property<DateTime?>("DeletedAt");
+            var table = model.Entity(entity.ClrType);
+            table.ToTable(builder => builder.UseSqlOutputClause(false));
+            table.Property<DateTime?>("DeletedAt");
             foreach (var property in entity.GetProperties())
             {
                 property.SetColumnName(JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Name));

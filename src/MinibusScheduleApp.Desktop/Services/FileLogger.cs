@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace MinibusScheduleApp.Desktop.Services;
 
@@ -15,8 +15,8 @@ public sealed class FileLogger(string path)
         for (Exception? error = exception; error is not null; error = error.InnerException)
         {
             entry.AppendLine(error.GetType().FullName);
-            if (error is PostgresException postgres)
-                entry.AppendLine($"SQLSTATE: {postgres.SqlState}");
+            if (error is SqlException sql)
+                entry.AppendLine($"SQL Server: {sql.Number}");
             entry.AppendLine(error.StackTrace);
         }
 

@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="LoadSchedule">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
-            <TextBlock Text="Расписание" />
+            <TextBlock Text="Расписание" FontSize="20" />
         </DockPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <StackPanel Margin="0,0,12,0">

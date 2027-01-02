@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="24">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="{Binding Heading}" />
+            <TextBlock Text="{Binding Heading}" FontSize="20" />
             <WrapPanel Margin="0,8,0,8">
                 <WrapPanel Visibility="{Binding ShowsPeriod, Converter={StaticResource BooleanToVisibility}}">
                     <Label Content="С" Target="{Binding ElementName=ReportFrom}" />
@@ -17,7 +17,7 @@
                     <TextBox x:Name="ReportRoute" Text="{Binding RouteNumber, UpdateSourceTrigger=PropertyChanged}"
                              Width="120" Margin="0,0,10,0" MaxLength="24" />
                 </WrapPanel>
-                <Button Content="Сформировать" Command="{Binding GenerateCommand}" Padding="8,3" />
+                <Button Content="Сформировать" Command="{Binding GenerateCommand}" />
             </WrapPanel>
             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
             <views:TableSearch Margin="0,12,0,0" />

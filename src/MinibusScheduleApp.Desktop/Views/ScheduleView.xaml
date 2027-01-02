@@ -3,9 +3,6 @@
              xmlns:views="clr-namespace:MinibusScheduleApp.Desktop.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Loaded="LoadSchedule">
     <DockPanel Margin="24">
-        <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
-            <TextBlock Text="{Binding Status}" />
-        </StatusBar>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock Text="Расписание" Style="{StaticResource HeadingStyle}" />
         </DockPanel>
@@ -39,6 +36,7 @@
             <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding EditTripCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />
             <Button DockPanel.Dock="Right" Content="Удалить рейс" Style="{StaticResource DeleteButtonStyle}" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
         </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
         <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
                   CanUserDeleteRows="False" IsEnabled="{Binding CanEdit}">
             <DataGrid.Columns>

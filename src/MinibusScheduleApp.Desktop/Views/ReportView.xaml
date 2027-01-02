@@ -3,9 +3,6 @@
              xmlns:views="clr-namespace:MinibusScheduleApp.Desktop.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="24">
-        <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
-            <TextBlock Text="{Binding Status}" />
-        </StatusBar>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBlock Text="{Binding Heading}" Style="{StaticResource HeadingStyle}" />
             <WrapPanel Margin="0,8,0,8">
@@ -29,6 +26,7 @@
             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
             <views:TableSearch Margin="0,12,0,0" />
         </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
         <DataGrid ItemsSource="{Binding Result}" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" />
     </DockPanel>
 </UserControl>

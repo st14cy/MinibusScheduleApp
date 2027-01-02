@@ -4,9 +4,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              DataContextChanged="LoadReference">
     <DockPanel Margin="24">
-        <StatusBar DockPanel.Dock="Bottom" Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
-            <TextBlock Text="{Binding Status}" />
-        </StatusBar>
         <Grid IsEnabled="{Binding CanEdit}">
             <DockPanel Visibility="{Binding IsListOpen, Converter={StaticResource BooleanToVisibility}}">
                 <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,8" />
@@ -16,6 +13,7 @@
                     <Button DockPanel.Dock="Left" Content="Изменить" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" Margin="8,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="Удалить" Style="{StaticResource DeleteButtonStyle}" Command="{Binding DeleteCommand}" CommandParameter="{Binding SelectedItem, ElementName=Records}" />
                 </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
                 <DataGrid x:Name="Records" SelectionMode="Single" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="*" />
@@ -32,6 +30,7 @@
                     <Button x:Name="SaveButton" Content="Сохранить" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
                     <Button Content="Отмена" Command="{Binding CloseCommand}" />
                 </WrapPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusMessageStyle}" />
                 <StackPanel Style="{StaticResource CardFieldsStyle}">
                     <StackPanel Style="{StaticResource CardFieldStyle}">
                         <Label Content="{Binding NameLabel}" Target="{Binding ElementName=EntryName}" />

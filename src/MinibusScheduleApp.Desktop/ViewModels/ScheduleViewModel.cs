@@ -59,7 +59,7 @@ public sealed class ScheduleViewModel : DataViewModel
             stops = [];
             Notify(nameof(RouteNumbers));
             Notify(nameof(Rows));
-            Status = value.HasValue ? "Нажмите «Показать», чтобы загрузить рейсы на эту дату." : "Выберите дату обслуживания.";
+            Status = value.HasValue ? "Для выбранной даты нажмите «Показать»." : "Выберите дату обслуживания.";
         }
     }
 

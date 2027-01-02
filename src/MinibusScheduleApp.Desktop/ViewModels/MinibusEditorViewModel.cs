@@ -40,7 +40,7 @@ public sealed class MinibusEditorViewModel : DataViewModel
                 if (knownIds.Add(stop.Id))
                     Stops.Add(stop);
             NewStopName = "";
-            Status = "Остановка добавлена. Выберите её в нужной строке маршрута.";
+            Status = "Остановка добавлена в справочник.";
         }));
         BackToListCommand = new AsyncCommand(_ =>
         {

@@ -10,7 +10,10 @@
             <StackPanel Margin="0,0,12,0">
                 <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDatePicker}" />
                 <Border Style="{StaticResource DatePickerFrameStyle}" Width="150">
-                    <DatePicker x:Name="ServiceDatePicker" SelectedDate="{Binding ServiceDate}" BorderThickness="0" Background="Transparent" />
+                    <DatePicker x:Name="ServiceDatePicker"
+                                SelectedDate="{Binding ServiceDate}"
+                                BorderThickness="0"
+                                Background="Transparent" />
                 </Border>
             </StackPanel>
             <StackPanel Margin="0,0,12,0">

@@ -43,7 +43,9 @@
                     </StackPanel>
                     <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasLicense, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Дата получения прав" Target="{Binding ElementName=LicenseDate}" />
-                        <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" />
+                        <Border Style="{StaticResource DatePickerFrameStyle}">
+                            <DatePicker x:Name="LicenseDate" SelectedDate="{Binding LicenseDate}" BorderThickness="0" Background="Transparent" />
+                        </Border>
                     </StackPanel>
                     <StackPanel Style="{StaticResource CardFieldStyle}" Visibility="{Binding HasManufacturer, Converter={StaticResource BooleanToVisibility}}">
                         <Label Content="Производитель" Target="{Binding ElementName=Manufacturer}" />

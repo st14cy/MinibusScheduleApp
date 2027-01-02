@@ -16,7 +16,9 @@
                             Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibility}}">
                     <StackPanel Style="{StaticResource CardFieldStyle}">
                         <Label Content="Дата обслуживания" Target="{Binding ElementName=ServiceDate}" />
-                        <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" />
+                        <Border Style="{StaticResource DatePickerFrameStyle}">
+                            <DatePicker x:Name="ServiceDate" SelectedDate="{Binding ServiceDate}" BorderThickness="0" Background="Transparent" />
+                        </Border>
                     </StackPanel>
                     <StackPanel Style="{StaticResource CardFieldStyle}">
                         <Label Content="Тип" Target="{Binding ElementName=TypePicker}" />

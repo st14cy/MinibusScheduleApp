@@ -11,9 +11,13 @@
             <WrapPanel Margin="0,8,0,8">
                 <WrapPanel Visibility="{Binding ShowsPeriod, Converter={StaticResource BooleanToVisibility}}">
                     <Label Content="С" Target="{Binding ElementName=ReportFrom}" />
-                    <DatePicker x:Name="ReportFrom" SelectedDate="{Binding From}" Width="125" Margin="0,0,8,0" />
+                    <Border Style="{StaticResource DatePickerFrameStyle}" Width="125" Margin="0,0,8,0">
+                        <DatePicker x:Name="ReportFrom" SelectedDate="{Binding From}" BorderThickness="0" Background="Transparent" />
+                    </Border>
                     <Label Content="По" Target="{Binding ElementName=ReportTo}" />
-                    <DatePicker x:Name="ReportTo" SelectedDate="{Binding To}" Width="125" Margin="0,0,10,0" />
+                    <Border Style="{StaticResource DatePickerFrameStyle}" Width="125" Margin="0,0,10,0">
+                        <DatePicker x:Name="ReportTo" SelectedDate="{Binding To}" BorderThickness="0" Background="Transparent" />
+                    </Border>
                 </WrapPanel>
                 <WrapPanel Visibility="{Binding ShowsRoute, Converter={StaticResource BooleanToVisibility}}">
                     <Label Content="Маршрут" Target="{Binding ElementName=ReportRoute}" />

@@ -45,7 +45,9 @@
                         </StackPanel>
                         <StackPanel Style="{StaticResource CardFieldStyle}">
                             <Label Content="Дата выпуска" Target="{Binding ElementName=ProductionDate}" />
-                            <DatePicker x:Name="ProductionDate" SelectedDate="{Binding ProductionDate}" />
+                            <Border Style="{StaticResource DatePickerFrameStyle}">
+                                <DatePicker x:Name="ProductionDate" SelectedDate="{Binding ProductionDate}" BorderThickness="0" Background="Transparent" />
+                            </Border>
                         </StackPanel>
                         <StackPanel Style="{StaticResource CardFieldStyle}">
                             <Label Content="Тариф, ₽" Target="{Binding ElementName=Fare}" />

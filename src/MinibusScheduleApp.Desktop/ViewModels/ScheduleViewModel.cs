@@ -1,3 +1,4 @@
+using MinibusScheduleApp.Desktop.Services;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Models;
@@ -18,7 +19,7 @@ public sealed class ScheduleViewModel : DataViewModel
     private TripEditorViewModel? editor;
     private bool loaded;
 
-    public ScheduleViewModel(IScheduleReader reader, ITripService tripService)
+    public ScheduleViewModel(FileLogger logger, IScheduleReader reader, ITripService tripService) : base(logger)
     {
         this.reader = reader;
         this.tripService = tripService;
@@ -159,7 +160,7 @@ public sealed class ScheduleViewModel : DataViewModel
 
     private async Task ShowEditorAsync(TripDetails? trip = null)
     {
-        var next = new TripEditorViewModel(tripService, ServiceDate ?? DateTime.Today, trip);
+        var next = new TripEditorViewModel(Logger, tripService, ServiceDate ?? DateTime.Today, trip);
         next.Cancelled += () =>
         {
             Editor = null;

@@ -1,14 +1,16 @@
 using System.ComponentModel;
-using System.Diagnostics;
+using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
 using MinibusScheduleApp.Desktop.Infrastructure;
+using MinibusScheduleApp.Desktop.Services;
 
 namespace MinibusScheduleApp.Desktop.ViewModels;
 
-public abstract class DataViewModel : INotifyPropertyChanged
+public abstract class DataViewModel(FileLogger logger) : INotifyPropertyChanged
 {
     private bool isBusy;
     private string status = "";
+    protected FileLogger Logger { get; } = logger;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public bool CanEdit => !isBusy;
@@ -37,7 +39,7 @@ public abstract class DataViewModel : INotifyPropertyChanged
     protected void Notify(string? property) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 
-    protected async Task ReadAsync(Func<Task> query)
+    protected async Task ReadAsync(Func<Task> query, [CallerMemberName] string operation = "")
     {
         if (isBusy)
             return;
@@ -49,13 +51,13 @@ public abstract class DataViewModel : INotifyPropertyChanged
         {
             await query();
         }
-        catch (ArgumentException exception)
+        catch (ValidationException exception)
         {
             Status = exception.Message;
         }
         catch (Exception exception)
         {
-            Trace.TraceError("Ошибка операции с PostgreSQL ({0}).", exception.GetType().Name);
+            Logger.LogError($"{GetType().Name}.{operation}", exception);
             Status = DatabaseError.Message(exception);
         }
         finally

@@ -1,3 +1,4 @@
+using MinibusScheduleApp.Desktop.Services;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Services.Interfaces;
@@ -14,7 +15,7 @@ public sealed class ReferenceEditorViewModel : DataViewModel
     private bool isEditorOpen;
     private string search = "";
 
-    public ReferenceEditorViewModel(IFleetService fleet, ReferenceKind kind)
+    public ReferenceEditorViewModel(FileLogger logger, IFleetService fleet, ReferenceKind kind) : base(logger)
     {
         this.fleet = fleet;
         this.kind = kind;

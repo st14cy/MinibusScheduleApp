@@ -14,11 +14,15 @@ namespace MinibusScheduleApp.Desktop;
 
 public partial class App : System.Windows.Application
 {
+    private readonly FileLogger logger = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MinibusScheduleApp", "logs", "application.log"));
     private ServiceProvider? services;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) => logger.LogError("Необработанная ошибка интерфейса", args.Exception);
 
         var settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
         string connectionString;
@@ -29,6 +33,7 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
+            logger.LogError("Запуск приложения", exception);
             var message = exception is InvalidOperationException ? exception.Message : DatabaseError.Message(exception);
             MessageBox.Show($"{message}\n\nФайл настроек: {settingsPath}", "Подключение к PostgreSQL",
                 MessageBoxButton.OK, MessageBoxImage.Error);
@@ -37,6 +42,7 @@ public partial class App : System.Windows.Application
         }
 
         services = new ServiceCollection()
+            .AddSingleton(logger)
             .AddDbContextFactory<MinibusDbContext>(options => options.UseNpgsql(connectionString))
             .AddSingleton<IScheduleReader, ScheduleReader>()
             .AddSingleton<IFleetService, FleetService>()

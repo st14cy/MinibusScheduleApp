@@ -1,3 +1,5 @@
+using MinibusScheduleApp.Desktop.Services;
+using System.ComponentModel.DataAnnotations;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
@@ -18,7 +20,7 @@ public sealed class MinibusEditorViewModel : DataViewModel
     private string newStopName = "";
     private IReadOnlyList<ReferenceRow> allModels = [];
 
-    public MinibusEditorViewModel(IFleetService fleet, int id)
+    public MinibusEditorViewModel(FileLogger logger, IFleetService fleet, int id) : base(logger)
     {
         this.fleet = fleet;
         this.id = id;
@@ -53,9 +55,9 @@ public sealed class MinibusEditorViewModel : DataViewModel
             if (string.IsNullOrWhiteSpace(ProductionYear) && productionDate is { } knownDate)
                 ProductionYear = knownDate.Year.ToString();
             if (!int.TryParse(ProductionYear, out var year))
-                throw new ArgumentException("Введите год выпуска целым числом.");
+                throw new ValidationException("Введите год выпуска целым числом.");
             if (!decimal.TryParse(Fare, NumberStyles.AllowDecimalPoint, EditorFormat.Culture, out var fare))
-                throw new ArgumentException("Введите тариф в рублях, например 60 или 60,50.");
+                throw new ValidationException("Введите тариф в рублях, например 60 или 60,50.");
 
             await fleet.SaveMinibusAsync(new MinibusCard(id, Number, RouteNumber, OwnerId ?? 0, DriverId ?? 0, ModelId ?? 0,
                 year, productionDate, fare,

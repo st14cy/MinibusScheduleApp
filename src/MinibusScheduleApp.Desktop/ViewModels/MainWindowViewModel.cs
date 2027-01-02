@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using MinibusScheduleApp.Desktop.Services;
 using MinibusScheduleApp.Desktop.Services.Interfaces;
 using MinibusScheduleApp.Desktop.Services.Models;
 
@@ -9,18 +10,18 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     private readonly Dictionary<NavigationPage, ReferenceEditorViewModel> references;
     private NavigationPage currentPage;
 
-    public MainWindowViewModel(ScheduleViewModel schedule, CatalogViewModel catalog, ReportViewModel reports, IFleetService fleet)
+    public MainWindowViewModel(ScheduleViewModel schedule, CatalogViewModel catalog, ReportViewModel reports, IFleetService fleet, FileLogger logger)
     {
         Schedule = schedule;
         Catalog = catalog;
         Reports = reports;
         references = new()
         {
-            [NavigationPage.Owners] = new(fleet, ReferenceKind.Owner),
-            [NavigationPage.Drivers] = new(fleet, ReferenceKind.Driver),
-            [NavigationPage.Manufacturers] = new(fleet, ReferenceKind.Manufacturer),
-            [NavigationPage.Models] = new(fleet, ReferenceKind.Model),
-            [NavigationPage.Stops] = new(fleet, ReferenceKind.Stop)
+            [NavigationPage.Owners] = new(logger, fleet, ReferenceKind.Owner),
+            [NavigationPage.Drivers] = new(logger, fleet, ReferenceKind.Driver),
+            [NavigationPage.Manufacturers] = new(logger, fleet, ReferenceKind.Manufacturer),
+            [NavigationPage.Models] = new(logger, fleet, ReferenceKind.Model),
+            [NavigationPage.Stops] = new(logger, fleet, ReferenceKind.Stop)
         };
 
         Schedule.PropertyChanged += (_, e) =>

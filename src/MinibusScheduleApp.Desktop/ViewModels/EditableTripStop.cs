@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Services.Models;
 
@@ -11,20 +12,20 @@ public sealed record EditableTripStop(short Position, string Stop, int? StopId =
     public StopTimes Parse()
     {
         if (!EditorFormat.TryDateTime(Planned, out var planned))
-            throw new ArgumentException($"Остановка {Position}: введите план в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
+            throw new ValidationException($"Остановка {Position}: введите план в формате ДД.ММ.ГГГГ ЧЧ:ММ.");
 
         DateTime? actual = null;
         if (!string.IsNullOrWhiteSpace(Actual))
         {
             if (!EditorFormat.TryDateTime(Actual, out var time))
-                throw new ArgumentException($"Остановка {Position}: проверьте дату и время фактического прибытия.");
+                throw new ValidationException($"Остановка {Position}: проверьте дату и время фактического прибытия.");
             actual = time;
         }
         int? boarded = null;
         if (!string.IsNullOrWhiteSpace(Boarded))
         {
             if (!int.TryParse(Boarded, out var count) || count < 0)
-                throw new ArgumentException($"Остановка {Position}: число вошедших должно быть целым и неотрицательным.");
+                throw new ValidationException($"Остановка {Position}: число вошедших должно быть целым и неотрицательным.");
             boarded = count;
         }
         return new(Position, planned, actual, boarded, StopId);

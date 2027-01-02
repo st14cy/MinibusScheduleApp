@@ -1,3 +1,5 @@
+using MinibusScheduleApp.Desktop.Services;
+using System.ComponentModel.DataAnnotations;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Services.Interfaces;
@@ -15,7 +17,7 @@ public sealed class TripEditorViewModel : DataViewModel
     private DirectionOption? selectedType;
     private IReadOnlyList<EditableTripStop> stops = [];
 
-    public TripEditorViewModel(ITripService trips, DateTime date, TripDetails? trip = null)
+    public TripEditorViewModel(FileLogger logger, ITripService trips, DateTime date, TripDetails? trip = null) : base(logger)
     {
         this.trips = trips;
         IsNew = trip is null;
@@ -28,7 +30,7 @@ public sealed class TripEditorViewModel : DataViewModel
         CloseCommand = new AsyncCommand(_ => Cancelled?.Invoke() ?? Task.CompletedTask);
         LoadStopsCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
-            var route = SelectedRoute ?? throw new ArgumentException("Выберите тип и водителя с одной назначенной маршруткой.");
+            var route = SelectedRoute ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой.");
             Rows = (await trips.ListStopsAsync(route.Id)).Select(x => new EditableTripStop(x.Position, x.Name, x.StopId)).ToArray();
             Status = Rows.Count == 0 ? "У маршрута нет остановок." : "";
         }));
@@ -44,12 +46,12 @@ public sealed class TripEditorViewModel : DataViewModel
             }
 
             if (ServiceDate is not { } serviceDate)
-                throw new ArgumentException("Укажите дату рейса.");
+                throw new ValidationException("Укажите дату рейса.");
             if (!int.TryParse(Number, out var number))
-                throw new ArgumentException("Введите номер рейса целым числом.");
-            int routeId = SelectedRoute?.Id ?? throw new ArgumentException("Выберите тип и водителя с одной назначенной маршруткой.");
+                throw new ValidationException("Введите номер рейса целым числом.");
+            int routeId = SelectedRoute?.Id ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой.");
             await trips.SaveAsync(new TripPlan(0, routeId, DateOnly.FromDateTime(serviceDate), number,
-                Rows.Select(x => x.Parse()).ToArray(), DriverId ?? throw new ArgumentException("Выберите водителя.")));
+                Rows.Select(x => x.Parse()).ToArray(), DriverId ?? throw new ValidationException("Выберите водителя.")));
             if (Saved is { } navigate)
                 await navigate();
         }));

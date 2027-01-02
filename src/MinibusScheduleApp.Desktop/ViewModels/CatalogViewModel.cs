@@ -1,3 +1,4 @@
+using MinibusScheduleApp.Desktop.Services;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
 using MinibusScheduleApp.Desktop.Services.Models;
@@ -13,7 +14,7 @@ public sealed class CatalogViewModel : DataViewModel
     private string search = "";
     private MinibusEditorViewModel? editor;
 
-    public CatalogViewModel(IScheduleReader reader, IFleetService fleet)
+    public CatalogViewModel(FileLogger logger, IScheduleReader reader, IFleetService fleet) : base(logger)
     {
         this.reader = reader;
         this.fleet = fleet;
@@ -47,7 +48,7 @@ public sealed class CatalogViewModel : DataViewModel
 
     private async Task EditAsync(int id)
     {
-        var next = new MinibusEditorViewModel(fleet, id);
+        var next = new MinibusEditorViewModel(Logger, fleet, id);
         next.Saved += () => Editor = null;
         next.Cancelled += () => Editor = null;
         Editor = next;

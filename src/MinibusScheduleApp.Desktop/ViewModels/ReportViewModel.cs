@@ -1,3 +1,5 @@
+using MinibusScheduleApp.Desktop.Services;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Windows.Input;
 using MinibusScheduleApp.Desktop.Infrastructure;
@@ -12,7 +14,7 @@ public sealed class ReportViewModel : DataViewModel
     private DataView? result;
     private string search = "";
 
-    public ReportViewModel(IReportService reports)
+    public ReportViewModel(FileLogger logger, IReportService reports) : base(logger)
     {
         this.reports = reports;
         GenerateCommand = new AsyncCommand(_ => GenerateAsync());
@@ -104,7 +106,7 @@ public sealed class ReportViewModel : DataViewModel
             1 => (await DurationAsync(), null),
             2 => (await RevenueAsync(), null),
             3 => await DelaysAsync(),
-            _ => throw new ArgumentException("Выберите отчёт.")
+            _ => throw new ValidationException("Выберите отчёт.")
         };
         if (report != SelectedReport)
             return;
@@ -135,7 +137,7 @@ public sealed class ReportViewModel : DataViewModel
     private async Task<DataTable> RevenueAsync()
     {
         if (From is not { } from || To is not { } to)
-            throw new ArgumentException("Укажите обе даты отчёта.");
+            throw new ValidationException("Укажите обе даты отчёта.");
         var table = Table("Маршрут", "Прямое, ₽", "Обратное, ₽", "Сумма полных дней, ₽", "Неполных дней", "Средняя за день, ₽");
         foreach (var row in await reports.RevenueAsync(DateOnly.FromDateTime(from), DateOnly.FromDateTime(to)))
             table.Rows.Add(row.RouteNumber, Number(row.Forward), Number(row.Reverse), Number(row.Total),

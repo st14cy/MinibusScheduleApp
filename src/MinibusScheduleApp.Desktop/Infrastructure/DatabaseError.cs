@@ -5,7 +5,7 @@ namespace MinibusScheduleApp.Desktop.Infrastructure;
 
 internal static class DatabaseError
 {
-    public const string MissingSchema = "Выполните database/schema.sql в выбранной базе, чтобы создать таблицы приложения";
+    public const string MissingSchema = "В выбранной базе PostgreSQL отсутствуют таблицы приложения";
 
     public static string Message(Exception exception)
     {

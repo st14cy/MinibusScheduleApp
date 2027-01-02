@@ -29,7 +29,6 @@ public partial class App : System.Windows.Application
         try
         {
             connectionString = ReadConnectionString(settingsPath);
-            DatabaseInitializer.Initialize(connectionString);
         }
         catch (Exception exception)
         {

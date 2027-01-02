@@ -9,7 +9,7 @@ public static class DatabaseInitializer
     {
         var settings = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
         if (string.IsNullOrWhiteSpace(settings.Database))
-            throw new InvalidOperationException("В строке подключения укажите имя базы данных.");
+            throw new InvalidOperationException("В строке подключения укажите имя базы данных");
 
         using var connection = new NpgsqlConnection(settings.ConnectionString);
         try
@@ -55,7 +55,7 @@ public static class DatabaseInitializer
     private static void ExecuteSqlResource(NpgsqlConnection connection, NpgsqlTransaction transaction, string fileName)
     {
         using var script = typeof(DatabaseInitializer).Assembly.GetManifestResourceStream($"MinibusScheduleApp.{fileName}")
-            ?? throw new InvalidOperationException($"Файл {fileName} не найден в приложении.");
+            ?? throw new InvalidOperationException($"Файл {fileName} не найден в приложении");
         using var reader = new StreamReader(script);
         using var command = new NpgsqlCommand(reader.ReadToEnd(), connection, transaction);
         command.ExecuteNonQuery();

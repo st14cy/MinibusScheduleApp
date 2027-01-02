@@ -30,7 +30,7 @@ public sealed class TripEditorViewModel : DataViewModel
         CloseCommand = new AsyncCommand(_ => Cancelled?.Invoke() ?? Task.CompletedTask);
         LoadStopsCommand = new AsyncCommand(_ => ReadAsync(async () =>
         {
-            var route = SelectedRoute ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой.");
+            var route = SelectedRoute ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой");
             Rows = (await trips.ListStopsAsync(route.Id)).Select(x => new EditableTripStop(x.Position, x.Name, x.StopId)).ToArray();
             Status = Rows.Count == 0 ? "У маршрута нет остановок." : "";
         }));
@@ -46,12 +46,12 @@ public sealed class TripEditorViewModel : DataViewModel
             }
 
             if (ServiceDate is not { } serviceDate)
-                throw new ValidationException("Укажите дату рейса.");
+                throw new ValidationException("Укажите дату рейса");
             if (!int.TryParse(Number, out var number))
-                throw new ValidationException("Введите номер рейса целым числом.");
-            int routeId = SelectedRoute?.Id ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой.");
+                throw new ValidationException("Введите номер рейса целым числом");
+            int routeId = SelectedRoute?.Id ?? throw new ValidationException("Выберите тип и водителя с одной назначенной маршруткой");
             await trips.SaveAsync(new TripPlan(0, routeId, DateOnly.FromDateTime(serviceDate), number,
-                Rows.Select(x => x.Parse()).ToArray(), DriverId ?? throw new ValidationException("Выберите водителя.")));
+                Rows.Select(x => x.Parse()).ToArray(), DriverId ?? throw new ValidationException("Выберите водителя")));
             if (Saved is { } navigate)
                 await navigate();
         }));

@@ -63,7 +63,7 @@ public partial class App : System.Windows.Application
     private static string ReadConnectionString(string settingsPath)
     {
         if (!File.Exists(settingsPath))
-            throw new InvalidOperationException("Файл appsettings.json не найден рядом с приложением.");
+            throw new InvalidOperationException("Файл appsettings.json не найден рядом с приложением");
 
         try
         {
@@ -79,10 +79,10 @@ public partial class App : System.Windows.Application
         }
         catch (JsonException exception)
         {
-            throw new InvalidOperationException("Проверьте синтаксис файла appsettings.json.", exception);
+            throw new InvalidOperationException("Проверьте синтаксис файла appsettings.json", exception);
         }
 
-        throw new InvalidOperationException("Заполните ConnectionStrings.MinibusSchedule в appsettings.json.");
+        throw new InvalidOperationException("Заполните ConnectionStrings.MinibusSchedule в appsettings.json");
     }
 
     protected override void OnExit(ExitEventArgs e)

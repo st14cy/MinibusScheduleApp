@@ -61,7 +61,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
     public async Task<List<RevenueRow>> RevenueAsync(DateOnly from, DateOnly to)
     {
         if (to < from)
-            throw new ValidationException("Дата окончания должна быть не раньше даты начала.");
+            throw new ValidationException("Дата окончания должна быть не раньше даты начала");
         var days = to.DayNumber - from.DayNumber + 1;
 
         await using var db = await factory.CreateDbContextAsync();
@@ -100,7 +100,7 @@ public sealed class ReportService(IDbContextFactory<MinibusDbContext> factory) :
     {
         var number = routeNumber.Trim();
         if (number.Length == 0)
-            throw new ValidationException("Укажите номер маршрута.");
+            throw new ValidationException("Укажите номер маршрута");
 
         await using var db = await factory.CreateDbContextAsync();
         return await db.Database.SqlQuery<DelayRow>($"""
